@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediaHub CRM — Total System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c1:#FF4D6D;--c2:#FF9500;--c3:#00C48C;--c4:#3D91FF;--c5:#B06EFF;--c6:#FF6B35;--c7:#00B8D9;
+  --bg:#F4F2ED;--surf:#FFFFFF;--surf2:#EDEAE3;--surf3:#F9F8F5;
+  --ink:#18120E;--ink2:#52453C;--ink3:#9E9189;--border:#E2DDD5;--border2:#CEC8BE;
+  --font:'Plus Jakarta Sans',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:10px;--r2:16px;--r3:22px;--r4:28px;
+  --sh:0 2px 12px rgba(0,0,0,.06);--sh2:0 8px 32px rgba(0,0,0,.1);
+}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── LOGIN ── */
+.login-wrap{position:fixed;inset:0;z-index:9999;background:var(--ink);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-wrap.gone{display:none}
+.lb-deco{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lb-deco i{position:absolute;border-radius:50%;opacity:.07}
+.lbox{background:var(--surf);border-radius:var(--r4);width:100%;max-width:440px;padding:44px;position:relative;z-index:1;box-shadow:0 48px 96px rgba(0,0,0,.5)}
+.llogo{display:flex;align-items:center;gap:14px;margin-bottom:36px}
+.llogo-m{width:48px;height:48px;background:var(--c1);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff}
+.llogo-t{font-size:18px;font-weight:800;color:var(--ink)}
+.llogo-s{font-size:11px;color:var(--ink3);margin-top:2px;text-transform:uppercase;letter-spacing:.08em}
+.ltit{font-size:28px;font-weight:800;margin-bottom:6px}
+.lsub{font-size:13px;color:var(--ink3);margin-bottom:30px;line-height:1.6}
+.lf{margin-bottom:16px}
+.ll{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin-bottom:7px}
+.li{width:100%;background:var(--surf2);border:1.5px solid var(--border);border-radius:var(--r);padding:13px 16px;color:var(--ink);font-family:var(--font);font-size:14px;outline:none;transition:.15s}
+.li:focus{border-color:var(--c4);background:var(--surf);box-shadow:0 0 0 3px rgba(61,145,255,.12)}
+.lpf{position:relative}.lpf .li{padding-right:44px}
+.lpt{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--ink3);font-size:16px;padding:4px}
+.lbtn{width:100%;padding:14px;background:var(--c1);color:#fff;border:none;border-radius:var(--r);font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;transition:.15s}
+.lbtn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.lerr{background:#FFE8EC;border:1.5px solid #FFB3C1;border-radius:var(--r);padding:10px 14px;font-size:13px;color:#C0243E;margin-bottom:14px;display:none}
+.lhint{font-size:12px;color:var(--ink3);text-align:center;margin-top:18px}
+
+/* ── APP SHELL ── */
+.app{display:none;height:100vh;overflow:hidden}
+.app.on{display:flex}
+.sidebar{width:248px;background:var(--ink);display:flex;flex-direction:column;flex-shrink:0;position:relative;overflow:hidden}
+.sidebar::before{content:'';position:absolute;top:-80px;right:-80px;width:240px;height:240px;border-radius:50%;background:var(--c1);opacity:.08;pointer-events:none}
+.sidebar::after{content:'';position:absolute;bottom:-60px;left:-60px;width:200px;height:200px;border-radius:50%;background:var(--c4);opacity:.07;pointer-events:none}
+.sb-logo{padding:26px 22px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-pill{display:inline-flex;align-items:center;gap:9px;background:var(--c1);padding:7px 14px 7px 9px;border-radius:50px}
+.sb-pill-i{width:26px;height:26px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--c1)}
+.sb-pill-t{font-size:13px;font-weight:800;color:#fff;letter-spacing:.04em}
+.sb-sub{font-size:10px;color:rgba(255,255,255,.35);margin-top:9px;text-transform:uppercase;letter-spacing:.1em}
+.sb-body{flex:1;overflow-y:auto;padding:8px 0}
+.ngl{padding:14px 20px 5px;font-size:10px;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.nl{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;color:rgba(255,255,255,.48);font-size:13px;font-weight:500;transition:.15s;border-left:3px solid transparent;position:relative}
+.nl:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.05)}
+.nl.on{color:#fff;background:rgba(255,255,255,.09);border-left-color:var(--c1)}
+.nl.hide{display:none}
+.ni{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nbadge{margin-left:auto;background:var(--c1);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;min-width:20px;text-align:center}
+.nbadge.blue{background:var(--c4)}
+.sb-foot{padding:14px 16px 20px;border-top:1px solid rgba(255,255,255,.08)}
+.sb-user{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sb-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.sb-uname{font-size:13px;font-weight:600;color:#fff}
+.sb-urole{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 9px;border-radius:20px;display:inline-block;margin-top:3px}
+.rb-dept{background:rgba(61,145,255,.2);color:#7AB8FF}
+.rb-media{background:rgba(176,110,255,.2);color:#C99EFF}
+.rb-manager{background:rgba(0,196,140,.2);color:#4DDBAC}
+.rb-admin{background:rgba(255,77,109,.2);color:#FF8099}
+.sb-logout{width:100%;padding:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);color:rgba(255,255,255,.45);font-family:var(--font);font-size:12px;cursor:pointer;transition:.15s;text-align:center}
+.sb-logout:hover{background:rgba(255,77,109,.15);color:#FF8099;border-color:rgba(255,77,109,.3)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(244,242,237,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:14px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.tb-l{display:flex;align-items:center;gap:12px}
+.tb-pl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);font-weight:600}
+.tb-ph{font-size:20px;font-weight:800;color:var(--ink);line-height:1.1}
+.tb-r{display:flex;align-items:center;gap:9px}
+.content{padding:24px 26px;flex:1}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 18px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:var(--font);transition:.15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.b-red{background:var(--c1);color:#fff}.b-red:hover{filter:brightness(1.08)}
+.b-grn{background:var(--c3);color:#fff}.b-grn:hover{filter:brightness(1.05)}
+.b-blu{background:var(--c4);color:#fff}.b-blu:hover{filter:brightness(1.05)}
+.b-pur{background:var(--c5);color:#fff}.b-pur:hover{filter:brightness(1.05)}
+.b-out{background:transparent;color:var(--ink2);border:1.5px solid var(--border)}.b-out:hover{border-color:var(--ink2);background:var(--surf)}
+.b-ghost{background:transparent;color:var(--ink3);border:none;padding:6px 10px}.b-ghost:hover{color:var(--ink);background:var(--surf2)}
+.b-dng{background:#FFE8EC;color:#C0243E;border:1.5px solid #FFB3C1}.b-dng:hover{background:#FFD0D8}
+.b-sm{padding:6px 14px;font-size:12px}
+.b-xs{padding:4px 10px;font-size:11px}
+
+/* ── FORM ── */
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fg.mb0{margin-bottom:0}
+.flbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2)}
+.fi{background:var(--surf);border:1.5px solid var(--border);border-radius:var(--r);padding:10px 14px;color:var(--ink);font-family:var(--font);font-size:13px;transition:.15s;outline:none;width:100%}
+.fi:focus{border-color:var(--c4);box-shadow:0 0 0 3px rgba(61,145,255,.1)}
+textarea.fi{resize:vertical;min-height:80px;line-height:1.6}
+select.fi option{background:var(--surf)}
+.fi[readonly]{background:var(--surf2);cursor:default}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.frow.x3{grid-template-columns:1fr 1fr 1fr}
+.frow.full{grid-template-columns:1fr}
+
+/* ── CARDS ── */
+.card{background:var(--surf);border-radius:var(--r2);border:1.5px solid var(--border);overflow:hidden;margin-bottom:18px;box-shadow:var(--sh)}
+.card-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-title{font-size:14px;font-weight:700;color:var(--ink)}
+.card-body{padding:20px}
+.band{height:4px}
+
+/* ── STATS ── */
+.sg{display:grid;gap:14px;margin-bottom:22px}
+.sg-4{grid-template-columns:repeat(4,1fr)}
+.sg-3{grid-template-columns:repeat(3,1fr)}
+.sg-2{grid-template-columns:repeat(2,1fr)}
+.sc{background:var(--surf);border-radius:var(--r2);padding:20px;border:1.5px solid var(--border);position:relative;overflow:hidden;transition:.2s;box-shadow:var(--sh)}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.sc-acc{position:absolute;top:-30px;right:-30px;width:90px;height:90px;border-radius:50%;opacity:.12}
+.sc-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);font-weight:600;margin-bottom:8px}
+.sc-val{font-size:34px;font-weight:800;line-height:1;margin-bottom:5px}
+.sc-sub{font-size:12px;color:var(--ink3)}
+.sc-sub.warn{color:var(--c1);font-weight:600}
+
+/* ── TAGS ── */
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.t-red{background:#FFE8EC;color:#C0243E}.t-amb{background:#FFF3D6;color:#A85E00}
+.t-grn{background:#D4F5E9;color:#006845}.t-blu{background:#DBEEFF;color:#0F5BAD}
+.t-pur{background:#EEE0FF;color:#6030B0}.t-gry{background:#EDEAE3;color:var(--ink2)}
+.t-teal{background:#D0F5F5;color:#006B6B}.t-orn{background:#FFF0E6;color:#B04500}
+
+/* ── TYPE CHIPS ── */
+.tc{padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+.tc-gd{background:#FFF3D6;color:#A85E00}.tc-ve{background:#EEE0FF;color:#6030B0}
+.tc-ph{background:#DBEEFF;color:#0F5BAD}.tc-sm{background:#D4F5E9;color:#006845}
+.tc-pm{background:#FFE8EC;color:#C0243E}.tc-pr{background:#F0EAFF;color:#6030B0}
+.tc-bn{background:#FFF0E6;color:#B04500}.tc-an{background:#D0F5F5;color:#006B6B}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);padding:0 14px 12px 0;text-align:left;white-space:nowrap}
+.tbl td{padding:11px 14px 11px 0;border-top:1px solid var(--border);font-size:13px;vertical-align:middle}
+.tbl tr:hover td{background:rgba(0,0,0,.015)}
+
+/* ── AVATAR ── */
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.av-r{background:#FFE8EC;color:#C0243E}.av-o{background:#FFF3D6;color:#A85E00}
+.av-g{background:#D4F5E9;color:#006845}.av-b{background:#DBEEFF;color:#0F5BAD}
+.av-p{background:#EEE0FF;color:#6030B0}.av-t{background:#D0F5F5;color:#006B6B}
+
+/* ── PROGRESS ── */
+.pb{height:5px;background:var(--surf2);border-radius:3px;overflow:hidden}
+.pf{height:100%;border-radius:3px;transition:width .4s}
+.pb-lg{height:8px}
+
+/* ── PAGES ── */
+.page{display:none}.page.on{display:block}
+
+/* ── REQUEST CARDS ── */
+.rc{background:var(--surf);border:1.5px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:10px;cursor:pointer;transition:.18s;box-shadow:var(--sh)}
+.rc:hover{border-color:var(--c4);box-shadow:0 4px 20px rgba(61,145,255,.12);transform:translateY(-1px)}
+.rc.urg{border-left:4px solid var(--c1)}
+.rc.sel{border-color:var(--c4);background:#F6FBFF}
+
+/* ── PDOT ── */
+.pd{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.pd-h{background:var(--c1)}.pd-m{background:var(--c2)}.pd-l{background:var(--c3)}
+
+/* ── MODAL ── */
+.mwrap{position:fixed;inset:0;background:rgba(24,18,14,.55);z-index:500;display:none;align-items:center;justify-content:center;padding:16px}
+.mwrap.on{display:flex}
+.mbox{background:var(--surf);border-radius:var(--r4);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;animation:mup .2s ease;box-shadow:var(--sh2)}
+.mbox.wide{max-width:760px}
+@keyframes mup{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.mh{padding:22px 22px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.mt{font-size:18px;font-weight:800}
+.mx{background:var(--surf2);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;color:var(--ink2);display:flex;align-items:center;justify-content:center}
+.mbody{padding:22px}
+
+/* ── TABS ── */
+.tstrip{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:18px}
+.tab{padding:7px 16px;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);color:var(--ink2);background:var(--surf);transition:.15s}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab:hover:not(.on){background:var(--surf2)}
+
+/* ── WORKLOAD ── */
+.wlr{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--border)}
+.wlr:first-child{border-top:none}
+
+/* ── NOTIFICATION PANEL ── */
+.notif-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.notif-item:last-child{border-bottom:none}
+.notif-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.notif-text{font-size:13px;line-height:1.5}
+.notif-time{font-size:11px;color:var(--ink3);margin-top:3px}
+.notif-item.unread{background:rgba(61,145,255,.04);margin:0 -20px;padding:12px 20px}
+
+/* ── COMMENT THREAD ── */
+.cm-item{display:flex;gap:10px;margin-bottom:14px}
+.cm-bubble{background:var(--surf2);border-radius:12px 12px 12px 2px;padding:10px 14px;flex:1}
+.cm-bubble.mine{background:rgba(61,145,255,.1);border-radius:12px 12px 2px 12px}
+.cm-author{font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+.cm-text{font-size:13px;line-height:1.6;color:var(--ink)}
+.cm-ts{font-size:10px;color:var(--ink3);margin-top:5px}
+
+/* ── REVISION BADGE ── */
+.rev-badge{display:inline-flex;align-items:center;gap:5px;background:#FFF3D6;border:1px solid #FFD580;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;color:#A85E00}
+
+/* ── AUDIT LOG ── */
+.al-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}
+.al-row:last-child{border-bottom:none}
+.al-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.al-ts{font-family:var(--mono);font-size:10px;color:var(--ink3);white-space:nowrap;margin-top:2px}
+
+/* ── REPORT CHARTS ── */
+.bar-chart{display:flex;flex-direction:column;gap:10px}
+.bc-row{display:flex;align-items:center;gap:10px}
+.bc-label{font-size:12px;color:var(--ink2);width:90px;text-align:right;flex-shrink:0}
+.bc-track{flex:1;height:10px;background:var(--surf2);border-radius:5px;overflow:hidden}
+.bc-fill{height:100%;border-radius:5px;transition:width .6s}
+.bc-val{font-size:12px;font-weight:700;width:32px;color:var(--ink2)}
+
+/* ── DETAIL VIEW ── */
+.dp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.dp-f .dk{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:3px}
+.dp-f .dv{font-size:13px;font-weight:500}
+
+/* ── STEP PROGRESS ── */
+.steps{display:flex;align-items:center;margin:16px 0}
+.step{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;font-size:10px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.step-d{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);background:var(--surf);display:flex;align-items:center;justify-content:center;font-size:11px;position:relative;z-index:1}
+.step.done .step-d{background:var(--c3);border-color:var(--c3);color:#fff}
+.step.active .step-d{background:var(--c4);border-color:var(--c4);color:#fff;box-shadow:0 0 0 4px rgba(61,145,255,.18)}
+.step.over .step-d{background:var(--c1);border-color:var(--c1);color:#fff}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 -2px;margin-top:-26px;z-index:0}
+.step-line.done{background:var(--c3)}
+
+/* ── USER TABLE ── */
+.utr{display:grid;grid-template-columns:36px 1fr 130px 100px 100px 120px;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
+.uth{display:grid;grid-template-columns:36px 1fr 130px 100px 100px 120px;gap:12px;padding:0 0 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:40px 20px;color:var(--ink3)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty-t{font-size:14px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+.empty-s{font-size:12px}
+
+/* ── SUCCESS STATE ── */
+.ss-wrap{text-align:center;padding:32px 20px}
+.ss-icon{font-size:40px;margin-bottom:12px}
+.ss-title{font-size:16px;font-weight:800;color:var(--ink)}
+.ss-sub{font-size:13px;color:var(--ink3);margin-top:4px}
+
+/* ── NOTIF BELL ── */
+.bell-wrap{position:relative;cursor:pointer}
+.bell-dot{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--c1);border:2px solid var(--bg)}
+
+/* ── FILE UPLOAD ZONE ── */
+.fuz{border:2px dashed var(--border2);border-radius:var(--r);padding:20px;text-align:center;cursor:pointer;transition:.15s;background:var(--surf2)}
+.fuz:hover{border-color:var(--c4);background:rgba(61,145,255,.05)}
+.fuz-icon{font-size:24px;margin-bottom:6px}
+.fuz-t{font-size:13px;color:var(--ink3)}
+.fuz-t strong{color:var(--c4)}
+
+/* ── ATTACHMENT CHIP ── */
+.atch{display:inline-flex;align-items:center;gap:6px;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer}
+.atch:hover{border-color:var(--c4);background:rgba(61,145,255,.06)}
+
+/* ── DONUT ── */
+.ring-legend{display:flex;flex-direction:column;gap:8px;flex:1}
+.rl-r{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+.rl-d{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* ── ANIM ── */
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page.on .content>*{animation:fi .22s ease both}
+.page.on .content>*:nth-child(2){animation-delay:.05s}
+.page.on .content>*:nth-child(3){animation-delay:.1s}
+
+/* ── TOOLTIP-like badge ── */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;font-family:var(--mono)}
+
+/* ── DELIVERY LINK ── */
+.dl-box{background:linear-gradient(135deg,#F0F9FF,#E8F4FF);border:1.5px solid #B8D9FF;border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.dl-icon{font-size:24px}
+.dl-link{color:var(--c4);font-size:13px;font-weight:600;text-decoration:none}
+.dl-link:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN ═══════════════ -->
+<div class="login-wrap" id="ls">
+  <div class="lb-deco">
+    <i style="width:500px;height:500px;background:var(--c1);top:-200px;right:-150px"></i>
+    <i style="width:360px;height:360px;background:var(--c4);bottom:-140px;left:-100px"></i>
+    <i style="width:200px;height:200px;background:var(--c3);top:40%;left:38%"></i>
+  </div>
+  <div class="lbox">
+    <div class="llogo">
+      <div class="llogo-m">M</div>
+      <div><div class="llogo-t">MediaHub CRM</div><div class="llogo-s">Total System</div></div>
+    </div>
+    <div class="ltit">Welcome back</div>
+    <div class="lsub">Sign in with the credentials your Admin provided</div>
+    <div class="lerr" id="lerr">Incorrect username or password.</div>
+    <div class="lf"><label class="ll">Username</label><input class="li" id="liu" placeholder="your.username" autocomplete="username"></div>
+    <div class="lf lpf"><label class="ll">Password</label><input class="li" id="lip" type="password" placeholder="••••••••" autocomplete="current-password"><button class="lpt" onclick="tp('lip',this)" tabindex="-1">👁</button></div>
+    <button class="lbtn" onclick="doLogin()">Sign In →</button>
+    <div class="lhint">Forgot credentials? Contact your Admin</div>
+  </div>
+</div>
+
+<!-- ═══════════════ APP ═══════════════ -->
+<div class="app" id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-pill"><div class="sb-pill-i">M</div><div class="sb-pill-t">MediaHub</div></div>
+      <div class="sb-sub">Artwork Request System</div>
+    </div>
+    <div class="sb-body">
+      <div class="ngl">Overview</div>
+      <div class="nl on" id="n-dash" onclick="gp('dash',this)"><span class="ni">◈</span>Dashboard</div>
+      <div class="nl hide" id="n-all" onclick="gp('all',this)"><span class="ni">◫</span>All Requests<span class="nbadge" id="nb-all">0</span></div>
+      <div class="nl hide" id="n-notif" onclick="gp('notif',this)"><span class="ni">🔔</span>Notifications<span class="nbadge" id="nb-notif">0</span></div>
+      <div class="ngl" id="ng-dept">Dept Staff</div>
+      <div class="nl hide" id="n-sub" onclick="gp('sub',this)"><span class="ni">＋</span>Submit Request</div>
+      <div class="nl hide" id="n-mine" onclick="gp('mine',this)"><span class="ni">◉</span>My Requests</div>
+      <div class="ngl" id="ng-media">Media Unit</div>
+      <div class="nl hide" id="n-inbox" onclick="gp('inbox',this)"><span class="ni">⤓</span>Inbox<span class="nbadge" id="nb-inbox">0</span></div>
+      <div class="nl hide" id="n-jobs" onclick="gp('jobs',this)"><span class="ni">✦</span>My Jobs</div>
+      <div class="ngl" id="ng-mgr">Manager</div>
+      <div class="nl hide" id="n-reports" onclick="gp('reports',this)"><span class="ni">📊</span>Reports</div>
+      <div class="ngl" id="ng-adm">Admin</div>
+      <div class="nl hide" id="n-users" onclick="gp('users',this)"><span class="ni">◎</span>Manage Users</div>
+      <div class="nl hide" id="n-audit" onclick="gp('audit',this)"><span class="ni">📋</span>Audit Log</div>
+      <div class="nl hide" id="n-cfg" onclick="gp('cfg',this)"><span class="ni">⊙</span>Settings</div>
+    </div>
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="sb-av av av-r" id="sav" style="width:38px;height:38px;font-size:13px">--</div>
+        <div><div class="sb-uname" id="sname">--</div><div class="sb-urole" id="srbadge"></div></div>
+      </div>
+      <button class="sb-logout" onclick="doLogout()">⎋ Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="page-dash" class="page on">
+      <div class="topbar"><div class="tb-l"><div><div class="tb-pl">Overview</div><div class="tb-ph" id="dh">Dashboard</div></div></div>
+        <div class="tb-r">
+          <div class="bell-wrap" onclick="gp('notif',document.getElementById('n-notif'))"><span style="font-size:20px">🔔</span><div class="bell-dot" id="bdot"></div></div>
+          <button class="btn b-red b-sm" id="dnb" onclick="om('qsub')" style="display:none">+ New Request</button>
+        </div>
+      </div>
+      <div class="content" id="dc"></div>
+    </div>
+
+    <!-- ── ALL REQUESTS ── -->
+    <div id="page-all" class="page">
+      <div class="topbar"><div class="tb-l"><div><div class="tb-pl">Management</div><div class="tb-ph">All Requests</div></div></div>
+        <div class="tb-r">
+          <select class="fi b-sm" style="width:auto;padding:7px 12px" onchange="fstat(this.value)"><option value="all">All Statuses</option><option value="pending">Pending</option><option value="inprogress">In Progress</option><option value="review">In Review</option><option value="completed">Completed</option><option value="overdue">Overdue</option></select>
+          <button class="btn b-red b-sm" onclick="om('qsub')">+ New Request</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="tstrip" id="type-tabs">
+          <div class="tab on" onclick="ftype(this,'all')">All</div>
+          <div class="tab" onclick="ftype(this,'Graphic Design')">Graphic Design</div>
+          <div class="tab" onclick="ftype(this,'Video Editing')">Video Editing</div>
+          <div class="tab" onclick="ftype(this,'Photography')">Photography</div>
+          <div class="tab" onclick="ftype(this,'Social Media Post')">Social Media</div>
+          <div class="tab" onclick="ftype(this,'Print Materials')">Print</div>
+        </div>
+        <div id="arl"></div>
+      </div>
+    </div>
+
+    <!-- ── SUBMIT ── -->
+    <div id="page-sub" class="page">
+      <div class="topbar"><div class="tb-l"><div><div class="tb-pl">Department</div><div class="tb-ph">Submit Artwork Request</div></div></div></div>
+      <div class="content" style="max-width:720px">
+        <div class="card">
+          <div class="band" style="background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3))"></div>
+          <div class="card-head"><div class="card-title">New Artwork Request</div><span class="tag t-amb">* Required fields</span></div>
+          <div class="card-body">
+            <div class="frow"><div class="fg" style="grid-column:1/-1"><label class="flbl">Request Title *</label><input class="fi" id="sf-t" placeholder="e.g. Annual Report Cover Design 2024"></div></div>
+            <div class="frow">
+              <div class="fg"><label class="flbl">Department</label><input class="fi" id="sf-d" readonly></div>
+              <div class="fg"><label class="flbl">Artwork Type *</label>
+                <select class="fi" id="sf-tp"><option value="">Select type</option><option>Graphic Design</option><option>Video Editing</option><option>Photography</option><option>Social Media Post</option><option>Print Materials</option><option>Presentation Design</option><option>Banner / Signage</option><option>Animation</option></select>
+              </div>
+            </div>
+            <div class="frow x3">
+              <div class="fg"><label class="flbl">Priority *</label><select class="fi" id="sf-pr"><option value="low">Low</option><option value="med" selected>Normal</option><option value="high">High — Urgent</option></select></div>
+              <div class="fg"><label class="flbl">Required By *</label><input type="date" class="fi" id="sf-dl"></div>
+              <div class="fg"><label class="flbl">Est. Quantity</label><input class="fi" id="sf-qty" placeholder="e.g. 3 designs"></div>
+            </div>
+            <div class="frow full"><div class="fg"><label class="flbl">Brief / Description *</label><textarea class="fi" id="sf-desc" style="min-height:100px" placeholder="Dimensions, colors, tone, audience, usage (print/digital), references..."></textarea></div></div>
+            <div class="frow">
+              <div class="fg"><label class="flbl">Brand Guidelines Link</label><input class="fi" id="sf-bg" placeholder="Google Drive / SharePoint URL"></div>
+              <div class="fg"><label class="flbl">Reference Files Link</label><input class="fi" id="sf-ref" placeholder="Dropbox / Drive link"></div>
+            </div>
+            <div class="frow full"><div class="fg"><label class="flbl">Additional Notes</label><textarea class="fi" style="min-height:60px" placeholder="Stakeholders, special instructions, brand restrictions..."></textarea></div></div>
+            <div style="display:flex;gap:10px;margin-top:4px">
+              <button class="btn b-red" onclick="doSub()">Submit Request</button>
+              <button class="btn b-out">Save as Draft</button>
+            </div>
+            <div id="sub-ok" style="display:none" class="ss-wrap"><div class="ss-icon">✅</div><div class="ss-title">Request Submitted!</div><div class="ss-sub">The Media Unit has been notified. You'll get an update once someone picks it up.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MY REQUESTS ── -->
+    <div id="page-mine" class="page">
+      <div class="topbar"><div class="tb-l"><div><div class="tb-pl">Department</div><div class="tb-ph">My Requests</div></div></div>
+        <div class="tb-r"><button class="btn b-red b-sm" onclick="gp('sub',document.getElementById('n-sub'))">+ New Request</button></div>
+      </div>
+      <div class="content"><div id="mrl"></div></div>
+    </div>
+
+    <!-- ── INBOX ── -->
+    <div id="page-inbox" class="page">
+      <div class="topbar"><div class="tb-l"><div><div class="tb-pl">Media Unit</div><div class="tb-ph">Unassigned Inbox</div></div></div>
+        <div class="tb-r"><span style="font-size:12px;color:var(--ink3)" id="ibc">—</span></div>
+      </div>
+      <div class="content">
+        <div style="display:grid;grid-template-columns:1fr 380px;gap:18px">
+          <div id="iblist"></div>
+          <div id="ibdet" style="position:sticky;top:80px">
+            <div class="card" style="margin-bottom:0"><div class="card-body" style="text-align:center;padding:36px;color:var(--ink3)">
+              <div style="font-size:32px;margin-bottom:10px">📋</div>
+              <div style="font-size:14px;font-weight:700;color:var(--ink2)">Select a request</div>
+              <div style="font-size:12px;margin-top:4px">Click a card to review details and accept</div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MY JOBS ── -->
+    <div id="page-jobs" class="page">
+      <div class="topbar"><div class="tb-l"><div><div class="tb-pl">Media Unit</div><div class="tb-ph">My Jobs</div></div></div></div>
+      <div class="content" id="mjc"></div>
+    </div>
+
+    <!-- ── NOTIFICATIONS ── -->
+    <div id="page-notif" class="page">
+      <div class="topbar"><div class="tb-l"><div><div class="tb-pl">System</div><div class="tb-ph">Notifications</div></div></div>
+        <div class="tb-r"><button class="btn b-out b-sm" onclick="markAllRead()">Mark all read</button></div>
+      </div>
+      <div class="content" style="max-width:720px">
+        <div class="card" style="margin-bottom:0"><div class="card-body" style="padding:0 20px" id="notif-list"></div></div>
+      </div>
+    </div>
+
+    <!-- ── REQUEST DETAIL ── -->
+    <div id="page-detail" class="page">
+      <div class="topbar"><div class="tb-l">
+        <button class="btn b-ghost b-sm" onclick="goBack()">← Back</button>
+        <div><div class="tb-pl">Request Detail</div><div class="tb-ph" id="det-title">—</div></div>
+      </div>
+        <div class="tb-r" id="det-actions"></div>
+      </div>
+      <div class="content" id="det-content"></div>
+    </div>
+
+    <!-- ── REPORTS ── -->
+    <div id="page-reports" class="page">
+      <div class="topbar"><div class="tb-l"><div><div class="tb-pl">Manager</div><div class="tb-ph">Reports & Analytics</div></div></div>
+        <div class="tb-r">
+          <select class="fi b-sm" style="width:auto;padding:7px 12px"><option>Last 30 days</option><option>This quarter</option><option>This year</option></select>
+          <button class="btn b-grn b-sm" onclick="exportReport()">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="content" id="rpc"></div>
+    </div>
+
+    <!-- ── MANAGE USERS ── -->
+    <div id="page-users" class="page">
+      <div class="topbar"><div class="tb-l"><div><div class="tb-pl">Admin</div><div class="tb-ph">Manage Users</div></div></div>
+        <div class="tb-r"><button class="btn b-red b-sm" onclick="om('aum')">+ Create User</button></div>
+      </div>
+      <div class="content">
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-head"><div class="card-title">All Accounts</div><span class="tag t-blu" id="ucb">0 users</span></div>
+          <div style="padding:0 20px 10px"><div class="uth"><div></div><div>Name</div><div>Username</div><div>Department</div><div>Role</div><div>Actions</div></div><div id="ul"></div></div>
+        </div>
+        <div style="background:#FFFBF0;border:1.5px solid #FFD980;border-radius:var(--r2);padding:18px">
+          <div style="display:flex;gap:12px">
+            <div style="font-size:20px">💡</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;margin-bottom:7px">How to give departments access</div>
+              <div style="font-size:12px;color:var(--ink2);line-height:1.9">
+                1. Click <strong>+ Create User</strong> → fill in name, department, role<br>
+                2. Set a username and password<br>
+                3. Share those credentials with the person<br>
+                4. They log in at this same page with their credentials<br>
+                5. Edit or remove access anytime from the table below
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AUDIT LOG ── -->
+    <div id="page-audit" class="page">
+      <div class="topbar"><div class="tb-l"><div><div class="tb-pl">Admin</div><div class="tb-ph">Audit Log</div></div></div>
+        <div class="tb-r"><button class="btn b-out b-sm" onclick="exportAudit()">⬇ Export</button></div>
+      </div>
+      <div class="content" style="max-width:860px"><div class="card" style="margin-bottom:0"><div class="card-body" style="padding:0 20px" id="alc"></div></div></div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div id="page-cfg" class="page">
+      <div class="topbar"><div class="tb-l"><div><div class="tb-pl">Admin</div><div class="tb-ph">System Settings</div></div></div></div>
+      <div class="content" style="max-width:640px">
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-head"><div class="card-title">Departments</div><button class="btn b-out b-sm">+ Add Dept</button></div>
+          <div class="card-body" id="deptlist"></div>
+        </div>
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-head"><div class="card-title">SLA Deadlines</div><span class="tag t-gry">Default turnaround per type</span></div>
+          <div class="card-body">
+            <div id="sla-list"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Notifications</div></div>
+          <div class="card-body" id="notif-cfg"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ═══════ MODALS ═══════ -->
+<!-- CREATE/EDIT USER -->
+<div class="mwrap" id="aum"><div class="mbox">
+  <div class="band" style="background:linear-gradient(90deg,var(--c1),var(--c5))"></div>
+  <div class="mh"><div class="mt" id="aumtitle">Create New User</div><button class="mx" onclick="cm('aum')">✕</button></div>
+  <div class="mbody">
+    <input type="hidden" id="eid">
+    <div class="frow"><div class="fg"><label class="flbl">Full Name *</label><input class="fi" id="nu-n" placeholder="e.g. Ashan Perera"></div>
+      <div class="fg"><label class="flbl">Department *</label><select class="fi" id="nu-d"><option value="">Select</option><option>Marketing</option><option>HR</option><option>Finance</option><option>Operations</option><option>IT</option><option>Executive</option><option>Legal</option><option>Media Unit</option></select></div>
+    </div>
+    <div class="fg full"><label class="flbl">Role *</label>
+      <select class="fi" id="nu-r"><option value="">Select role</option><option value="dept">Dept Staff — Submit requests</option><option value="media">Media Unit Staff — Handle jobs</option><option value="manager">Manager — Dashboard & reports</option><option value="admin">Admin — Full access</option></select>
+    </div>
+    <div style="background:var(--surf2);border-radius:var(--r);padding:14px;margin-bottom:14px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);margin-bottom:12px">🔐 Login Credentials</div>
+      <div class="frow" style="margin-bottom:0">
+        <div class="fg mb0"><label class="flbl">Username *</label><input class="fi" id="nu-u" placeholder="e.g. ashan.perera" autocomplete="off"></div>
+        <div class="fg mb0"><label class="flbl">Password *</label><div class="lpf"><input class="fi" id="nu-p" type="password" placeholder="Set password" autocomplete="new-password"><button class="lpt" onclick="tp('nu-p',this)" tabindex="-1">👁</button></div></div>
+      </div>
+    </div>
+    <div style="background:#FFE8EC;border:1.5px solid #FFB3C1;border-radius:var(--r);padding:10px 14px;font-size:13px;color:#C0243E;margin-bottom:12px;display:none" id="uerr"></div>
+    <div style="display:flex;gap:10px"><button class="btn b-red" id="usavebtn" onclick="saveUser()">Create User</button><button class="btn b-out" onclick="cm('aum')">Cancel</button></div>
+  </div>
+</div></div>
+
+<!-- QUICK SUBMIT -->
+<div class="mwrap" id="qsub"><div class="mbox">
+  <div class="mh"><div class="mt">Quick Submit Request</div><button class="mx" onclick="cm('qsub')">✕</button></div>
+  <div class="mbody">
+    <div class="frow full"><div class="fg"><label class="flbl">Title</label><input class="fi" id="qs-t" placeholder="Request title"></div></div>
+    <div class="frow">
+      <div class="fg"><label class="flbl">Type</label><select class="fi" id="qs-tp"><option>Graphic Design</option><option>Video Editing</option><option>Photography</option><option>Social Media Post</option><option>Print Materials</option></select></div>
+      <div class="fg"><label class="flbl">Priority</label><select class="fi" id="qs-pr"><option value="med">Normal</option><option value="high">High</option><option value="low">Low</option></select></div>
+    </div>
+    <div class="frow full"><div class="fg"><label class="flbl">Brief</label><textarea class="fi" id="qs-desc" rows="3" placeholder="Describe what you need..."></textarea></div></div>
+    <div class="frow">
+      <div class="fg"><label class="flbl">Department</label><input class="fi" id="qs-d" readonly></div>
+      <div class="fg"><label class="flbl">Deadline</label><input type="date" class="fi" id="qs-dl"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px"><button class="btn b-red" onclick="doQSub()">Submit Request</button><button class="btn b-out" onclick="cm('qsub')">Cancel</button></div>
+  </div>
+</div></div>
+
+<!-- ACCEPT JOB -->
+<div class="mwrap" id="acm"><div class="mbox">
+  <div class="band" style="background:linear-gradient(90deg,var(--c4),var(--c5))"></div>
+  <div class="mh"><div class="mt">Accept Responsibility</div><button class="mx" onclick="cm('acm')">✕</button></div>
+  <div class="mbody">
+    <div style="background:var(--surf2);border-radius:var(--r);padding:14px;margin-bottom:18px">
+      <div style="font-size:15px;font-weight:700" id="am-t"></div>
+      <div style="font-size:12px;color:var(--ink3);margin-top:3px" id="am-m"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flbl">Assign To</label><select class="fi" id="am-as"></select></div>
+      <div class="fg"><label class="flbl">Internal Deadline</label><input type="date" class="fi" id="am-dl"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flbl">Estimated Hours</label><input class="fi" type="number" id="am-hrs" placeholder="e.g. 8" min="1"></div>
+      <div class="fg"><label class="flbl">Revision Rounds Allowed</label><select class="fi" id="am-rev"><option value="1">1 round</option><option value="2" selected>2 rounds</option><option value="3">3 rounds</option><option value="unlimited">Unlimited</option></select></div>
+    </div>
+    <div class="fg"><label class="flbl">Internal Notes (team only)</label><textarea class="fi" id="am-notes" rows="2" placeholder="Notes for the team..."></textarea></div>
+    <div style="display:flex;gap:10px"><button class="btn b-blu" onclick="doAccept()">✓ Accept & Start Job</button><button class="btn b-out" onclick="cm('acm')">Cancel</button></div>
+  </div>
+</div></div>
+
+<!-- DELIVER WORK -->
+<div class="mwrap" id="delm"><div class="mbox">
+  <div class="band" style="background:linear-gradient(90deg,var(--c3),var(--c7))"></div>
+  <div class="mh"><div class="mt">Deliver Completed Work</div><button class="mx" onclick="cm('delm')">✕</button></div>
+  <div class="mbody">
+    <div class="fg"><label class="flbl">Delivery Link / URL *</label><input class="fi" id="del-link" placeholder="Google Drive, WeTransfer, Dropbox link..."></div>
+    <div class="fg"><label class="flbl">Delivery Notes</label><textarea class="fi" id="del-notes" rows="3" placeholder="What's included, how to use the files, passwords if any..."></textarea></div>
+    <div class="fg"><label class="flbl">Revision Round</label><select class="fi" id="del-rev"><option value="final">Final Delivery</option><option value="v1">Version 1</option><option value="v2">Version 2</option><option value="v3">Version 3</option></select></div>
+    <div style="display:flex;gap:10px"><button class="btn b-grn" onclick="doDeliver()">📤 Mark as Delivered</button><button class="btn b-out" onclick="cm('delm')">Cancel</button></div>
+  </div>
+</div></div>
+
+<!-- ADD COMMENT -->
+<div class="mwrap" id="cmtm"><div class="mbox">
+  <div class="mh"><div class="mt">Add Comment / Feedback</div><button class="mx" onclick="cm('cmtm')">✕</button></div>
+  <div class="mbody">
+    <div style="background:var(--surf2);border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--ink2)" id="cmt-ctx"></div>
+    <div class="fg"><label class="flbl">Your Comment *</label><textarea class="fi" id="cmt-text" rows="4" placeholder="Write your feedback, revision request, or update..."></textarea></div>
+    <div class="fg"><label class="flbl">Type</label>
+      <select class="fi" id="cmt-type"><option value="comment">General Comment</option><option value="revision">Revision Request</option><option value="approval">Approval / Sign-off</option><option value="feedback">Feedback</option></select>
+    </div>
+    <div style="display:flex;gap:10px"><button class="btn b-blu" onclick="doCmt()">Post Comment</button><button class="btn b-out" onclick="cm('cmtm')">Cancel</button></div>
+  </div>
+</div></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA STORE (localStorage-backed)
+// ═══════════════════════════════════════════════
+const KEY={users:'mhub_users',reqs:'mhub_reqs',notifs:'mhub_notifs',audit:'mhub_audit',cmts:'mhub_cmts'};
+
+function ls(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+function getUsers(){
+  const u=ls(KEY.users);
+  if(u&&u.length)return u;
+  const def=[
+    {id:'u1',name:'Admin User',username:'admin',password:'admin123',role:'admin',dept:'Management',ini:'AU',av:'av-r'},
+    {id:'u2',name:'Samantha Mendis',username:'manager',password:'manager123',role:'manager',dept:'Management',ini:'SM',av:'av-g'},
+    {id:'u3',name:'Ashan Perera',username:'ashan',password:'media123',role:'media',dept:'Media Unit',ini:'AP',av:'av-r'},
+    {id:'u4',name:'Dilani Fernando',username:'dilani',password:'media456',role:'media',dept:'Media Unit',ini:'DF',av:'av-o'},
+    {id:'u5',name:'Nimali Silva',username:'nimali',password:'media789',role:'media',dept:'Media Unit',ini:'NS',av:'av-b'},
+    {id:'u6',name:'Marketing Dept',username:'marketing',password:'mkt2024',role:'dept',dept:'Marketing',ini:'MK',av:'av-b'},
+    {id:'u7',name:'HR Department',username:'hr',password:'hr2024',role:'dept',dept:'HR',ini:'HR',av:'av-p'},
+    {id:'u8',name:'Finance Dept',username:'finance',password:'fin2024',role:'dept',dept:'Finance',ini:'FN',av:'av-t'},
+  ];
+  ss(KEY.users,def);return def;
+}
+function saveUsers(u){ss(KEY.users,u);}
+
+function getReqs(){
+  const r=ls(KEY.reqs);
+  if(r&&r.length)return r;
+  const def=[
+    {id:'R-001',title:'Annual Report Cover 2024',dept:'Finance',type:'Graphic Design',priority:'high',status:'inprogress',assigned:'AP',aname:'Ashan Perera',dl:'2026-04-05',sub:'2026-03-28',prog:55,desc:'Full-color A4 cover for the 2024 annual report. Must use brand colors (navy, gold). Include company logo, year, and tagline. Approx 3 revision rounds.',revisions:1,maxRev:2,delivery:null,tags:['annual','branding']},
+    {id:'R-002',title:'Staff Induction Video',dept:'HR',type:'Video Editing',priority:'med',status:'inprogress',assigned:'DF',aname:'Dilani Fernando',dl:'2026-04-10',sub:'2026-03-27',prog:30,desc:'3-minute welcome video for new joiners. Raw footage uploaded to Drive. Needs subtitles, background music, company outro.',revisions:0,maxRev:2,delivery:null,tags:['hr','video']},
+    {id:'R-003',title:'Product Launch Banner',dept:'Marketing',type:'Banner / Signage',priority:'high',status:'pending',assigned:null,aname:'—',dl:'2026-04-03',sub:'2026-03-29',prog:0,desc:'6ft x 3ft retractable banner for the upcoming product launch event. Bold design, QR code for landing page.',revisions:0,maxRev:3,delivery:null,tags:['event','print']},
+    {id:'R-004',title:'Q1 Social Media Pack',dept:'Marketing',type:'Social Media Post',priority:'low',status:'completed',assigned:'NS',aname:'Nimali Silva',dl:'2026-03-25',sub:'2026-03-18',prog:100,desc:'10 branded posts for Instagram and Facebook. Sizes: 1080x1080 and 1080x1920.',revisions:1,maxRev:2,delivery:'https://drive.google.com/example',tags:['social','q1']},
+    {id:'R-005',title:'CEO Town Hall Deck',dept:'Executive',type:'Graphic Design',priority:'high',status:'overdue',assigned:'AP',aname:'Ashan Perera',dl:'2026-03-28',sub:'2026-03-20',prog:80,desc:'50-slide presentation for quarterly all-hands. Branded template, data visualization slides, executive headshots.',revisions:2,maxRev:2,delivery:null,tags:['exec','presentation']},
+    {id:'R-006',title:'IT Security Policy Leaflet',dept:'IT',type:'Print Materials',priority:'low',status:'pending',assigned:null,aname:'—',dl:'2026-04-15',sub:'2026-03-30',prog:0,desc:'2-page trifold leaflet about new IT security policy. Icons, simple language, bilingual EN/SI.',revisions:0,maxRev:2,delivery:null,tags:['it','print']},
+    {id:'R-007',title:'Operations Safety Poster',dept:'Operations',type:'Graphic Design',priority:'med',status:'inprogress',assigned:'AP',aname:'Ashan Perera',dl:'2026-04-08',sub:'2026-03-26',prog:40,desc:'A2 safety compliance poster for factory floors. Bold colors, large fonts. Bilingual.',revisions:0,maxRev:2,delivery:null,tags:['ops','safety']},
+    {id:'R-008',title:'HR Recruitment Ad Pack',dept:'HR',type:'Social Media Post',priority:'med',status:'review',assigned:'DF',aname:'Dilani Fernando',dl:'2026-04-02',sub:'2026-03-22',prog:90,desc:'LinkedIn and Facebook job ad creatives for 3 open positions. Consistent branding.',revisions:1,maxRev:3,delivery:'https://drive.google.com/review-draft',tags:['hr','recruitment']},
+  ];
+  ss(KEY.reqs,def);return def;
+}
+function saveReqs(r){ss(KEY.reqs,r);}
+
+function getNotifs(){
+  const n=ls(KEY.notifs);
+  if(n&&n.length)return n;
+  const def=[
+    {id:'n1',text:'New request submitted: "Product Launch Banner" by Marketing',time:'2026-03-29 14:30',read:false,type:'new',reqId:'R-003'},
+    {id:'n2',text:'Ashan Perera accepted "Annual Report Cover 2024"',time:'2026-03-28 09:15',read:false,type:'accept',reqId:'R-001'},
+    {id:'n3',text:'Revision requested on "Q1 Social Media Pack" by Marketing',time:'2026-03-24 16:00',read:true,type:'revision',reqId:'R-004'},
+    {id:'n4',text:'"CEO Town Hall Deck" is now OVERDUE — deadline was Mar 28',time:'2026-03-29 08:00',read:false,type:'overdue',reqId:'R-005'},
+    {id:'n5',text:'"Q1 Social Media Pack" has been delivered by Nimali Silva',time:'2026-03-25 17:45',read:true,type:'delivered',reqId:'R-004'},
+  ];
+  ss(KEY.notifs,def);return def;
+}
+function saveNotifs(n){ss(KEY.notifs,n);}
+
+function getAudit(){
+  const a=ls(KEY.audit);
+  if(a&&a.length)return a;
+  const def=[
+    {id:'a1',action:'Request Submitted',detail:'R-001 "Annual Report Cover" submitted by Finance Dept',user:'Finance Dept',time:'2026-03-28 08:42',icon:'📝',color:'var(--c4)'},
+    {id:'a2',action:'Request Accepted',detail:'R-001 accepted and assigned to Ashan Perera',user:'Ashan Perera',time:'2026-03-28 09:15',icon:'✅',color:'var(--c3)'},
+    {id:'a3',action:'Status Updated',detail:'R-002 status changed to In Progress',user:'Dilani Fernando',time:'2026-03-27 10:30',icon:'🔄',color:'var(--c2)'},
+    {id:'a4',action:'Comment Added',detail:'Marketing Dept added feedback on R-004',user:'Marketing Dept',time:'2026-03-24 15:55',icon:'💬',color:'var(--c5)'},
+    {id:'a5',action:'Work Delivered',detail:'R-004 marked as delivered by Nimali Silva',user:'Nimali Silva',time:'2026-03-25 17:45',icon:'📤',color:'var(--c3)'},
+    {id:'a6',action:'Overdue Alert',detail:'R-005 deadline passed — no delivery',user:'System',time:'2026-03-29 08:00',icon:'⚠️',color:'var(--c1)'},
+    {id:'a7',action:'User Created',detail:'New user "Marketing Dept" created by Admin',user:'Admin',time:'2026-03-20 11:00',icon:'👤',color:'var(--c4)'},
+  ];
+  ss(KEY.audit,def);return def;
+}
+function saveAudit(a){ss(KEY.audit,a);}
+
+function getCmts(){
+  const c=ls(KEY.cmts);
+  if(c&&c.length)return c;
+  const def=[
+    {id:'c1',reqId:'R-001',author:'Finance Dept',role:'dept',text:'Please make sure to use Pantone 286C for the navy color.',time:'2026-03-28 10:00',type:'comment'},
+    {id:'c2',reqId:'R-001',author:'Ashan Perera',role:'media',text:'Noted! I have the brand guide. Will use Pantone 286C throughout.',time:'2026-03-28 11:30',type:'comment'},
+    {id:'c3',reqId:'R-004',author:'Marketing Dept',role:'dept',text:'Version 1 looks good overall but please make the CTA button more prominent.',time:'2026-03-24 15:55',type:'revision'},
+    {id:'c4',reqId:'R-004',author:'Nimali Silva',role:'media',text:'Updated! CTA is now 30% larger with higher contrast. Re-uploading now.',time:'2026-03-24 17:00',type:'comment'},
+    {id:'c5',reqId:'R-002',author:'HR Department',role:'dept',text:'Can we add a section highlighting our employee benefits at the 1:30 mark?',time:'2026-03-28 14:00',type:'revision'},
+  ];
+  ss(KEY.cmts,def);return def;
+}
+function saveCmts(c){ss(KEY.cmts,c);}
+
+// ═══════════════════════════════════════════════
+// SESSION & AUTH
+// ═══════════════════════════════════════════════
+let S=null,prevPage=null;
+
+function doLogin(){
+  const u=document.getElementById('liu').value.trim();
+  const p=document.getElementById('lip').value;
+  const found=getUsers().find(x=>x.username===u&&x.password===p);
+  document.getElementById('lerr').style.display=found?'none':'block';
+  if(!found){document.getElementById('lip').value='';return;}
+  S=found;
+  document.getElementById('ls').classList.add('gone');
+  document.getElementById('app').classList.add('on');
+  initApp();
+}
+document.getElementById('lip').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('liu').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lip').focus();});
+function doLogout(){S=null;document.getElementById('app').classList.remove('on');document.getElementById('ls').classList.remove('gone');document.getElementById('liu').value='';document.getElementById('lip').value='';}
+function tp(id,btn){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈';}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+const RLBL={dept:'Dept Staff',media:'Media Staff',manager:'Manager',admin:'Admin'};
+const RCLS={dept:'rb-dept',media:'rb-media',manager:'rb-manager',admin:'rb-admin'};
+const NAVM={
+  dept:['n-sub','n-mine','n-notif'],
+  media:['n-inbox','n-jobs','n-notif'],
+  manager:['n-all','n-reports','n-notif'],
+  admin:['n-all','n-reports','n-notif','n-users','n-audit','n-cfg','n-sub','n-mine','n-inbox','n-jobs'],
+};
+const ALL_NAV=['n-all','n-notif','n-sub','n-mine','n-inbox','n-jobs','n-reports','n-users','n-audit','n-cfg'];
+
+function initApp(){
+  document.getElementById('sname').textContent=S.name;
+  document.getElementById('sav').textContent=S.ini||S.name.substring(0,2).toUpperCase();
+  document.getElementById('sav').className='sb-av av '+(S.av||'av-b');
+  document.getElementById('srbadge').textContent=RLBL[S.role];
+  document.getElementById('srbadge').className='sb-urole '+RCLS[S.role];
+  ALL_NAV.forEach(id=>document.getElementById(id).classList.add('hide'));
+  (NAVM[S.role]||[]).forEach(id=>document.getElementById(id).classList.remove('hide'));
+  const hd={dept:`${S.dept}`,media:'My Workspace',manager:'Manager Dashboard',admin:'Admin Dashboard'};
+  document.getElementById('dh').textContent=hd[S.role]||'Dashboard';
+  if(['dept','manager','admin'].includes(S.role))document.getElementById('dnb').style.display='inline-flex';
+  document.getElementById('sf-d').value=S.dept;
+  document.getElementById('qs-d').value=S.dept;
+  updateBadges();
+  buildDash();
+}
+
+function updateBadges(){
+  const reqs=getReqs();
+  const notifs=getNotifs();
+  const unread=notifs.filter(n=>!n.read).length;
+  const unassigned=reqs.filter(r=>!r.assigned&&r.status==='pending').length;
+  const pending=reqs.filter(r=>r.status==='pending'||r.status==='overdue').length;
+  document.getElementById('nb-all').textContent=pending;
+  document.getElementById('nb-notif').textContent=unread;
+  document.getElementById('nb-inbox').textContent=unassigned;
+  document.getElementById('bdot').style.display=unread>0?'block':'none';
+}
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+const TCI={'Graphic Design':'tc-gd','Video Editing':'tc-ve','Photography':'tc-ph','Social Media Post':'tc-sm','Print Materials':'tc-pm','Presentation Design':'tc-pr','Banner / Signage':'tc-bn','Animation':'tc-an'};
+const TIK={'Graphic Design':'🎨','Video Editing':'🎬','Photography':'📷','Social Media Post':'📱','Print Materials':'🖨','Presentation Design':'📊','Banner / Signage':'🪧','Animation':'✨','Banner / Signage':'🪧'};
+const AVC={AP:'av-r',DF:'av-o',NS:'av-b',KS:'av-g'};
+const AVA=['av-r','av-o','av-g','av-b','av-p','av-t'];
+
+function stag(s){
+  const m={pending:['t-amb','Pending'],inprogress:['t-blu','In Progress'],review:['t-pur','In Review'],completed:['t-grn','Completed'],overdue:['t-red','Overdue']};
+  const x=m[s]||['t-gry',s];return `<span class="tag ${x[0]}">${x[1]}</span>`;
+}
+function pdot(p){return `<span class="pd ${p==='high'||p==='urgent'?'pd-h':p==='med'?'pd-m':'pd-l'}"></span>`;}
+function fmtDate(d){if(!d)return '—';try{const dt=new Date(d);return dt.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return d;}}
+function avC(i){return AVC[i]||'av-b';}
+function addAudit(action,detail,user){const a=getAudit();a.unshift({id:'a'+Date.now(),action,detail,user,time:new Date().toLocaleString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),icon:action==='Request Submitted'?'📝':action==='Request Accepted'?'✅':action==='Work Delivered'?'📤':action==='Comment Added'?'💬':action==='User Created'?'👤':'🔄',color:'var(--c4)'});if(a.length>100)a.length=100;saveAudit(a);}
+function addNotif(text,type,reqId){const n=getNotifs();n.unshift({id:'n'+Date.now(),text,time:new Date().toLocaleString(),read:false,type,reqId});saveNotifs(n);updateBadges();}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+function buildDash(){
+  const el=document.getElementById('dc');if(!el)return;
+  const reqs=getReqs();
+  if(S.role==='manager'||S.role==='admin'){
+    const inprog=reqs.filter(r=>r.status==='inprogress').length;
+    const compl=reqs.filter(r=>r.status==='completed').length;
+    const overdue=reqs.filter(r=>r.status==='overdue').length;
+    const review=reqs.filter(r=>r.status==='review').length;
+    const pct=reqs.length?Math.round(compl/reqs.length*100):0;
+    el.innerHTML=`
+    <div class="sg sg-4">
+      <div class="sc"><div class="sc-acc" style="background:var(--c4)"></div><div class="sc-lbl">Total Requests</div><div class="sc-val" style="color:var(--c4)">${reqs.length}</div><div class="sc-sub">All time</div></div>
+      <div class="sc"><div class="sc-acc" style="background:var(--c2)"></div><div class="sc-lbl">In Progress</div><div class="sc-val" style="color:var(--c2)">${inprog}</div><div class="sc-sub">${review} in review</div></div>
+      <div class="sc"><div class="sc-acc" style="background:var(--c3)"></div><div class="sc-lbl">Completed</div><div class="sc-val" style="color:var(--c3)">${compl}</div><div class="sc-sub">${pct}% completion rate</div></div>
+      <div class="sc"><div class="sc-acc" style="background:var(--c1)"></div><div class="sc-lbl">Overdue</div><div class="sc-val" style="color:var(--c1)">${overdue}</div><div class="sc-sub ${overdue>0?'warn':''}">${overdue>0?'⚠ Needs attention':'All on track'}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:18px">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Active Requests</div><button class="btn b-out b-sm" onclick="gp('all',document.getElementById('n-all'))">View all →</button></div>
+        <div style="padding:0 20px">
+        <table class="tbl"><thead><tr><th></th><th>Title</th><th>Dept</th><th>Assigned</th><th>Deadline</th><th>Status</th></tr></thead><tbody>
+        ${reqs.filter(r=>r.status!=='completed').slice(0,7).map(r=>`<tr style="cursor:pointer" onclick="openDetail('${r.id}')">
+          <td style="width:10px">${pdot(r.priority)}</td>
+          <td style="font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.title}</td>
+          <td><span class="tag t-gry" style="font-size:10px">${r.dept}</span></td>
+          <td>${r.assigned?`<div style="display:flex;align-items:center;gap:6px"><div class="av ${avC(r.assigned)}" style="width:24px;height:24px;font-size:9px">${r.assigned}</div><span style="font-size:12px">${r.aname.split(' ')[0]}</span></div>`:'<span style="font-size:11px;color:var(--c2);font-weight:600">Unassigned</span>'}</td>
+          <td style="font-size:12px;${r.status==='overdue'?'color:var(--c1);font-weight:600':''}">${fmtDate(r.dl)}</td>
+          <td>${stag(r.status)}</td>
+        </tr>`).join('')}
+        </tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Team Workload</div></div>
+        <div style="padding:10px 20px">
+          ${buildWorkloadHTML()}
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><div class="card-title">By Type</div></div>
+        <div class="card-body">${buildDonutHTML(reqs)}</div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><div class="card-title">Dept Activity</div></div>
+        <div class="card-body">${buildDeptBarsHTML(reqs)}</div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><div class="card-title">Recent Activity</div></div>
+        <div style="padding:0 20px">
+          ${getAudit().slice(0,5).map(a=>`<div style="display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--border)"><div style="font-size:16px">${a.icon}</div><div><div style="font-size:12px;font-weight:500">${a.action}</div><div style="font-size:11px;color:var(--ink3)">${a.user} · ${a.time}</div></div></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  } else if(S.role==='dept'){
+    const mine=reqs.filter(r=>r.dept===S.dept);
+    el.innerHTML=`
+    <div class="sg sg-3">
+      <div class="sc"><div class="sc-acc" style="background:var(--c4)"></div><div class="sc-lbl">Total Submitted</div><div class="sc-val" style="color:var(--c4)">${mine.length}</div><div class="sc-sub">${S.dept}</div></div>
+      <div class="sc"><div class="sc-acc" style="background:var(--c2)"></div><div class="sc-lbl">In Progress</div><div class="sc-val" style="color:var(--c2)">${mine.filter(r=>r.status==='inprogress'||r.status==='review').length}</div><div class="sc-sub">Being worked on</div></div>
+      <div class="sc"><div class="sc-acc" style="background:var(--c3)"></div><div class="sc-lbl">Completed</div><div class="sc-val" style="color:var(--c3)">${mine.filter(r=>r.status==='completed').length}</div><div class="sc-sub">Delivered</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div class="card">
+        <div class="card-head"><div class="card-title">My Requests</div><button class="btn b-red b-sm" onclick="gp('sub',document.getElementById('n-sub'))">+ New</button></div>
+        <div style="padding:0 20px">
+          ${mine.length?mine.map(r=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border);cursor:pointer" onclick="openDetail('${r.id}')">
+            <div style="display:flex;gap:10px;align-items:center">
+              <span style="font-size:18px">${TIK[r.type]||'📄'}</span>
+              <div><div style="font-size:13px;font-weight:600">${r.title}</div><div style="font-size:11px;color:var(--ink3)">${r.type} · Due ${fmtDate(r.dl)}</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">${r.revisions>0?`<span class="rev-badge">↩ Rev ${r.revisions}</span>`:''} ${stag(r.status)}</div>
+          </div>`).join(''):`<div class="empty"><div class="empty-icon">📝</div><div class="empty-t">No requests yet</div><div class="empty-s">Submit your first artwork request</div></div>`}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Latest Notifications</div><button class="btn b-out b-sm" onclick="gp('notif',document.getElementById('n-notif'))">View all →</button></div>
+        <div style="padding:0 20px">${buildNotifPreview()}</div>
+      </div>
+    </div>`;
+  } else if(S.role==='media'){
+    const unass=reqs.filter(r=>!r.assigned&&r.status==='pending');
+    const myjobs=reqs.filter(r=>r.aname===S.name&&r.status!=='completed');
+    el.innerHTML=`
+    <div class="sg sg-3">
+      <div class="sc"><div class="sc-acc" style="background:var(--c1)"></div><div class="sc-lbl">Inbox (Unassigned)</div><div class="sc-val" style="color:var(--c1)">${unass.length}</div><div class="sc-sub">Waiting to be picked up</div></div>
+      <div class="sc"><div class="sc-acc" style="background:var(--c2)"></div><div class="sc-lbl">My Active Jobs</div><div class="sc-val" style="color:var(--c2)">${myjobs.length}</div><div class="sc-sub">In progress</div></div>
+      <div class="sc"><div class="sc-acc" style="background:var(--c3)"></div><div class="sc-lbl">Completed</div><div class="sc-val" style="color:var(--c3)">${reqs.filter(r=>r.aname===S.name&&r.status==='completed').length}</div><div class="sc-sub">This month</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Inbox — Unassigned</div><button class="btn b-blu b-sm" onclick="gp('inbox',document.getElementById('n-inbox'))">Go to Inbox →</button></div>
+        <div style="padding:0 20px">
+          ${unass.length?unass.map(r=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border)">
+            <div><div style="font-size:13px;font-weight:600">${r.title}</div><div style="font-size:11px;color:var(--ink3)">${r.dept} · Due ${fmtDate(r.dl)}</div></div>
+            <button class="btn b-blu b-xs" onclick="openAcceptModal('${r.id}')">Accept</button>
+          </div>`).join(''):`<div class="empty"><div class="empty-icon">🎉</div><div class="empty-t">Inbox clear!</div></div>`}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">My Active Jobs</div><button class="btn b-out b-sm" onclick="gp('jobs',document.getElementById('n-jobs'))">View all →</button></div>
+        <div style="padding:0 20px">
+          ${myjobs.map(r=>`<div style="padding:12px 0;border-top:1px solid var(--border);cursor:pointer" onclick="openDetail('${r.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:13px;font-weight:600">${r.title}</span>${stag(r.status)}</div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-bottom:4px"><span>${r.dept}</span><span>${r.prog}%</span></div>
+            <div class="pb"><div class="pf" style="width:${r.prog}%;background:${r.status==='overdue'?'var(--c1)':'var(--c4)'}"></div></div>
+          </div>`).join('')||`<div class="empty"><div class="empty-icon">✦</div><div class="empty-t">No active jobs</div></div>`}
+        </div>
+      </div>
+    </div>`;
+  }
+}
+
+function buildWorkloadHTML(){
+  const users=getUsers().filter(u=>u.role==='media');
+  const reqs=getReqs();
+  return users.map(u=>{
+    const jobs=reqs.filter(r=>r.aname===u.name&&r.status!=='completed').length;
+    const load=Math.min(100,jobs*25+10);
+    return `<div class="wlr"><div class="av ${u.av}" style="width:32px;height:32px;font-size:11px">${u.ini}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;font-weight:500">${u.name.split(' ')[0]}</span><span style="font-size:11px;color:var(--ink3)">${jobs} jobs</span></div><div class="pb"><div class="pf" style="width:${load}%;background:${load>70?'var(--c1)':load>45?'var(--c2)':'var(--c3)'}"></div></div></div></div>`;
+  }).join('');
+}
+
+function buildDonutHTML(reqs){
+  const types=['Graphic Design','Video Editing','Photography','Social Media Post','Print Materials'];
+  const colors=['#FF4D6D','#B06EFF','#3D91FF','#00C48C','#FF9500'];
+  const counts=types.map(t=>reqs.filter(r=>r.type===t).length);
+  const total=counts.reduce((a,b)=>a+b,0)||1;
+  let offset=0;
+  const arcs=counts.map((c,i)=>{const dash=Math.round(c/total*276);const arc=`<circle cx="55" cy="55" r="44" fill="none" stroke="${colors[i]}" stroke-width="18" stroke-dasharray="${dash} ${276-dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 55 55)"/>`;offset+=dash;return arc;}).join('');
+  return `<div style="display:flex;align-items:center;gap:20px"><svg width="110" height="110" viewBox="0 0 110 110" style="flex-shrink:0"><circle cx="55" cy="55" r="44" fill="none" stroke="var(--surf2)" stroke-width="18"/>${arcs}<text x="55" y="51" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="800" font-family="Plus Jakarta Sans">${reqs.length}</text><text x="55" y="63" text-anchor="middle" fill="var(--ink3)" font-size="9" font-family="Plus Jakarta Sans">total</text></svg><div class="ring-legend">${types.map((t,i)=>`<div class="rl-r"><div class="rl-d" style="background:${colors[i]}"></div>${t.split(' ')[0]}<span style="margin-left:auto;font-weight:700">${counts[i]}</span></div>`).join('')}</div></div>`;
+}
+
+function buildDeptBarsHTML(reqs){
+  const depts=['Marketing','HR','Finance','Operations','IT','Executive'];
+  const colors=['#FF4D6D','#FF9500','#00C48C','#3D91FF','#B06EFF','#FF6B35'];
+  const counts=depts.map(d=>reqs.filter(r=>r.dept===d).length);
+  const max=Math.max(...counts)||1;
+  return `<div class="bar-chart">${depts.map((d,i)=>`<div class="bc-row"><div class="bc-label">${d}</div><div class="bc-track"><div class="bc-fill" style="width:${Math.round(counts[i]/max*100)}%;background:${colors[i]}"></div></div><div class="bc-val">${counts[i]}</div></div>`).join('')}</div>`;
+}
+
+function buildNotifPreview(){
+  const notifs=getNotifs().slice(0,4);
+  return notifs.map(n=>`<div style="display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--border)"><div class="notif-dot" style="background:${n.read?'var(--ink3)':'var(--c4)'}"></div><div><div style="font-size:12px;line-height:1.5">${n.text}</div><div style="font-size:10px;color:var(--ink3);margin-top:2px">${n.time}</div></div></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// ALL REQUESTS
+// ═══════════════════════════════════════════════
+let CF={status:'all',type:'all'};
+function buildAllReqs(){
+  const el=document.getElementById('arl');if(!el)return;
+  let list=getReqs();
+  if(CF.status!=='all')list=list.filter(r=>r.status===CF.status);
+  if(CF.type!=='all')list=list.filter(r=>r.type===CF.type);
+  el.innerHTML=list.map(r=>`
+    <div class="rc ${r.status==='overdue'?'urg':''}" onclick="openDetail('${r.id}')">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+        <div style="display:flex;gap:12px;flex:1;min-width:0">
+          <div style="width:38px;height:38px;border-radius:10px;background:var(--surf2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${TIK[r.type]||'📄'}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">
+              ${pdot(r.priority)}<span style="font-size:14px;font-weight:700">${r.title}</span>
+              <span style="font-size:10px;color:var(--ink3);font-family:var(--mono)">${r.id}</span>
+              ${r.revisions>0?`<span class="rev-badge">↩ ${r.revisions} rev</span>`:''}
+            </div>
+            <div style="font-size:12px;color:var(--ink3);margin-bottom:8px;line-height:1.5">${r.desc.substring(0,90)}…</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <span class="tag t-gry">${r.dept}</span><span class="tc ${TCI[r.type]||'tc-gd'}">${r.type}</span>
+              ${r.assigned?`<div style="display:flex;align-items:center;gap:5px"><div class="av ${avC(r.assigned)}" style="width:20px;height:20px;font-size:9px">${r.assigned}</div><span style="font-size:11px;color:var(--ink3)">${r.aname}</span></div>`:'<span style="font-size:11px;color:var(--c2);font-weight:600">⚠ Unassigned</span>'}
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex-shrink:0">
+          ${stag(r.status)}<span style="font-size:11px;color:var(--ink3)">Due ${fmtDate(r.dl)}</span>
+          ${r.status==='inprogress'?`<div style="width:90px"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ink3);margin-bottom:3px"><span>Progress</span><span>${r.prog}%</span></div><div class="pb"><div class="pf" style="width:${r.prog}%;background:var(--c4)"></div></div></div>`:''}
+        </div>
+      </div>
+    </div>`).join('')||`<div class="empty"><div class="empty-icon">🔍</div><div class="empty-t">No requests found</div><div class="empty-s">Try a different filter</div></div>`;
+}
+function fstat(v){CF.status=v;buildAllReqs();}
+function ftype(el,v){document.querySelectorAll('#type-tabs .tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');CF.type=v;buildAllReqs();}
+
+// ═══════════════════════════════════════════════
+// REQUEST DETAIL
+// ═══════════════════════════════════════════════
+let detReqId=null;
+function openDetail(id){
+  detReqId=id;
+  const r=getReqs().find(x=>x.id===id);if(!r)return;
+  prevPage=document.querySelector('.page.on')?.id;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('page-detail').classList.add('on');
+  document.querySelectorAll('.nl').forEach(n=>n.classList.remove('on'));
+  document.getElementById('det-title').textContent=r.title;
+
+  // Actions bar
+  let acts='';
+  if(S.role==='media'&&r.aname===S.name&&r.status==='inprogress'){
+    acts+=`<button class="btn b-pur b-sm" onclick="om('cmtm');setupCmt('${id}')">💬 Comment</button>`;
+    acts+=`<button class="btn b-grn b-sm" onclick="om('delm');document.getElementById('del-link').value='';document.getElementById('delm').dataset.rid='${id}'">📤 Deliver</button>`;
+  }
+  if(S.role==='media'&&!r.assigned&&r.status==='pending'){
+    acts+=`<button class="btn b-blu b-sm" onclick="openAcceptModal('${id}')">✓ Accept Job</button>`;
+  }
+  if((S.role==='dept'||S.role==='admin')&&(r.status==='review'||r.status==='inprogress')){
+    acts+=`<button class="btn b-out b-sm" onclick="om('cmtm');setupCmt('${id}')">💬 Feedback</button>`;
+  }
+  if((S.role==='dept'||S.role==='admin')&&r.status==='review'){
+    acts+=`<button class="btn b-grn b-sm" onclick="approveReq('${id}')">✓ Approve & Close</button>`;
+  }
+  if(S.role==='admin'||S.role==='manager'){
+    acts+=`<button class="btn b-out b-sm" onclick="om('cmtm');setupCmt('${id}')">💬 Comment</button>`;
+  }
+  document.getElementById('det-actions').innerHTML=acts;
+
+  // Status steps
+  const steps=['Pending','In Progress','In Review','Completed'];
+  const si={pending:0,inprogress:1,review:2,completed:3,overdue:1};
+  const cur=si[r.status]??0;
+  const stepsHtml=`<div class="steps">
+    ${steps.map((s,i)=>`
+      ${i>0?`<div class="step-line ${i<=cur?'done':''}"></div>`:''}
+      <div class="step ${i<cur?'done':i===cur?(r.status==='overdue'?'over':'active'):''}">
+        <div class="step-d">${i<cur?'✓':i+1}</div>
+        <span>${s}</span>
+      </div>`).join('')}
+  </div>`;
+
+  // Comments
+  const cmts=getCmts().filter(c=>c.reqId===id);
+  const cmtsHtml=cmts.length?cmts.map(c=>`
+    <div class="cm-item">
+      <div class="av ${c.role==='media'?'av-r':'av-b'}" style="width:30px;height:30px;font-size:10px;flex-shrink:0">${c.author.substring(0,2).toUpperCase()}</div>
+      <div style="flex:1">
+        <div class="cm-bubble ${c.author===S.name?'mine':''}">
+          <div class="cm-author">${c.author} ${c.type==='revision'?'<span class="tag t-amb" style="font-size:10px">Revision Request</span>':c.type==='approval'?'<span class="tag t-grn" style="font-size:10px">Approved</span>':''}</div>
+          <div class="cm-text">${c.text}</div>
+          <div class="cm-ts">${c.time}</div>
+        </div>
+      </div>
+    </div>`).join(''):`<div class="empty"><div class="empty-icon">💬</div><div class="empty-t">No comments yet</div><div class="empty-s">Add feedback or updates below</div></div>`;
+
+  // Delivery section
+  let deliveryHtml='';
+  if(r.delivery){
+    deliveryHtml=`<div class="card-head"><div class="card-title">Delivered Work</div>${stag('completed')}</div><div class="card-body"><div class="dl-box"><div class="dl-icon">📦</div><div><div style="font-size:12px;color:var(--ink3);margin-bottom:4px">Download / View Files</div><a class="dl-link" href="${r.delivery}" target="_blank">${r.delivery}</a></div></div></div>`;
+  }
+
+  document.getElementById('det-content').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:18px">
+      <div>
+        <div class="card">
+          <div class="band" style="background:linear-gradient(90deg,${r.status==='overdue'?'var(--c1),var(--c2)':r.status==='completed'?'var(--c3),var(--c7)':'var(--c4),var(--c5)'})"></div>
+          <div class="card-head">
+            <div>
+              <div style="font-size:10px;color:var(--ink3);font-family:var(--mono);margin-bottom:3px">${r.id} · Submitted ${fmtDate(r.sub)}</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${stag(r.status)}${r.revisions>0?`<span class="rev-badge">↩ ${r.revisions}/${r.maxRev} revisions</span>`:''}${pdot(r.priority)}<span style="font-size:12px;color:var(--ink3)">${r.priority} priority</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            ${stepsHtml}
+            <div class="dp">
+              <div class="dp-f"><div class="dk">Department</div><div class="dv">${r.dept}</div></div>
+              <div class="dp-f"><div class="dk">Artwork Type</div><div class="dv"><span class="tc ${TCI[r.type]||'tc-gd'}">${r.type}</span></div></div>
+              <div class="dp-f"><div class="dk">Assigned To</div><div class="dv">${r.assigned?`<div style="display:flex;align-items:center;gap:7px"><div class="av ${avC(r.assigned)}" style="width:26px;height:26px;font-size:10px">${r.assigned}</div>${r.aname}</div>`:'<span style="color:var(--c2)">Unassigned</span>'}</div></div>
+              <div class="dp-f"><div class="dk">Deadline</div><div class="dv" style="${r.status==='overdue'?'color:var(--c1);font-weight:700':''}">${fmtDate(r.dl)}</div></div>
+            </div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:8px">Brief</div>
+            <div style="font-size:13px;line-height:1.8;color:var(--ink2);margin-bottom:16px">${r.desc}</div>
+            ${r.status==='inprogress'?`<div style="margin-bottom:4px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-bottom:5px"><span>Progress</span><span style="font-weight:700">${r.prog}%</span></div><div class="pb pb-lg"><div class="pf" style="width:${r.prog}%;background:var(--c4)"></div></div></div>`:''}
+          </div>
+          ${r.delivery?`<div>${deliveryHtml}</div>`:''}
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Comments & Feedback</div><span class="tag t-gry">${cmts.length} comment${cmts.length!==1?'s':''}</span></div>
+          <div class="card-body" id="cmt-thread">${cmtsHtml}</div>
+          <div style="padding:0 20px 20px">
+            <div style="display:flex;gap:10px">
+              <button class="btn b-blu b-sm" onclick="om('cmtm');setupCmt('${id}')">+ Add Comment</button>
+              ${S.role==='dept'&&r.status==='inprogress'?`<button class="btn b-out b-sm" onclick="requestRevision('${id}')">↩ Request Revision</button>`:''}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-head"><div class="card-title">Attachments & Files</div></div>
+          <div class="card-body">
+            <div class="fuz" onclick="alert('File upload: Connect to backend for real file storage')">
+              <div class="fuz-icon">📎</div>
+              <div class="fuz-t"><strong>Click to attach files</strong><br>or paste a Drive / Dropbox link</div>
+            </div>
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">
+              ${r.id==='R-001'?`<span class="atch">📄 brand-guide-2024.pdf</span><span class="atch">🖼 logo-assets.zip</span>`:''}
+              ${r.id==='R-004'?`<span class="atch">📐 sizes-spec.pdf</span>`:'' }
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px;margin-bottom:0">
+          <div class="card-head"><div class="card-title">Request Info</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:3px">Request ID</div><div style="font-size:12px;font-family:var(--mono);background:var(--surf2);padding:5px 9px;border-radius:6px;display:inline-block">${r.id}</div></div>
+              <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:3px">Submitted</div><div style="font-size:13px">${fmtDate(r.sub)}</div></div>
+              <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:3px">Tags</div><div style="display:flex;gap:4px;flex-wrap:wrap">${(r.tags||[]).map(t=>`<span class="tag t-gry" style="font-size:10px">${t}</span>`).join('')}</div></div>
+              ${r.delivery?`<div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:3px">Delivery Link</div><a href="${r.delivery}" target="_blank" style="font-size:12px;color:var(--c4)">${r.delivery.substring(0,35)}…</a></div>`:''}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function goBack(){
+  if(prevPage){
+    const id=prevPage.replace('page-','');
+    gp(id,document.getElementById('n-'+id));
+  } else {gp('dash',document.getElementById('n-dash'));}
+}
+
+// ═══════════════════════════════════════════════
+// MY REQUESTS (DEPT)
+// ═══════════════════════════════════════════════
+function buildMyReqs(){
+  const el=document.getElementById('mrl');if(!el)return;
+  const mine=getReqs().filter(r=>r.dept===S.dept);
+  el.innerHTML=mine.length?mine.map(r=>`
+    <div class="rc" onclick="openDetail('${r.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div style="display:flex;gap:12px;flex:1">
+          <div style="font-size:22px">${TIK[r.type]||'📄'}</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:700;margin-bottom:3px">${r.title}</div>
+            <div style="font-size:12px;color:var(--ink3);margin-bottom:8px">${r.type} · Submitted ${fmtDate(r.sub)}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              ${r.revisions>0?`<span class="rev-badge">↩ ${r.revisions} revision${r.revisions>1?'s':''}</span>`:''}
+              ${r.assigned?`<div style="display:flex;align-items:center;gap:5px"><div class="av ${avC(r.assigned)}" style="width:20px;height:20px;font-size:9px">${r.assigned}</div><span style="font-size:11px;color:var(--ink3)">${r.aname}</span></div>`:'<span style="font-size:11px;color:var(--c2)">⚠ Unassigned</span>'}
+            </div>
+            <div style="margin-top:10px;max-width:200px">
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ink3);margin-bottom:3px"><span>Progress</span><span>${r.prog}%</span></div>
+              <div class="pb"><div class="pf" style="width:${r.prog}%;background:${r.status==='completed'?'var(--c3)':r.status==='overdue'?'var(--c1)':'var(--c4)'}"></div></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          ${stag(r.status)}<span style="font-size:11px;color:var(--ink3)">Due ${fmtDate(r.dl)}</span>
+        </div>
+      </div>
+    </div>`).join(''):`<div class="empty"><div class="empty-icon">📝</div><div class="empty-t">No requests from ${S.dept}</div><div class="empty-s">Submit your first artwork request</div></div>`;
+}
+
+// ═══════════════════════════════════════════════
+// INBOX
+// ═══════════════════════════════════════════════
+let selIB=null,accIds=[];
+function buildInbox(){
+  const el=document.getElementById('iblist');if(!el)return;
+  const list=getReqs().filter(r=>!r.assigned&&r.status==='pending'&&!accIds.includes(r.id));
+  document.getElementById('ibc').textContent=`${list.length} awaiting assignment`;
+  document.getElementById('nb-inbox').textContent=list.length;
+  el.innerHTML=list.map(r=>`
+    <div class="rc ${selIB===r.id?'sel':''}" onclick="selInbox('${r.id}')">
+      <div style="display:flex;gap:12px">
+        <div style="font-size:22px">${TIK[r.type]||'📄'}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">${pdot(r.priority)}<span style="font-size:14px;font-weight:700">${r.title}</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="tag t-gry">${r.dept}</span><span class="tc ${TCI[r.type]||'tc-gd'}">${r.type}</span></div>
+          <div style="font-size:11px;color:var(--ink3)">📅 Required by ${fmtDate(r.dl)}</div>
+        </div>
+      </div>
+    </div>`).join('')||`<div class="empty"><div class="empty-icon">🎉</div><div class="empty-t">All caught up!</div><div class="empty-s">No unassigned requests</div></div>`;
+}
+function selInbox(id){
+  selIB=id;buildInbox();
+  const r=getReqs().find(x=>x.id===id);
+  document.getElementById('ibdet').innerHTML=`
+    <div class="card" style="margin-bottom:0">
+      <div class="band" style="background:linear-gradient(90deg,var(--c4),var(--c5))"></div>
+      <div class="card-head"><div class="card-title">${r.title}</div>${stag(r.status)}</div>
+      <div class="card-body">
+        <div class="dp">
+          <div class="dp-f"><div class="dk">Department</div><div class="dv">${r.dept}</div></div>
+          <div class="dp-f"><div class="dk">Type</div><div class="dv"><span class="tc ${TCI[r.type]||'tc-gd'}">${r.type}</span></div></div>
+          <div class="dp-f"><div class="dk">Priority</div><div class="dv" style="display:flex;align-items:center;gap:6px">${pdot(r.priority)} ${r.priority}</div></div>
+          <div class="dp-f"><div class="dk">Required By</div><div class="dv" style="font-weight:700">${fmtDate(r.dl)}</div></div>
+        </div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:7px">Brief</div>
+        <div style="font-size:13px;line-height:1.7;color:var(--ink2);margin-bottom:20px">${r.desc}</div>
+        <div style="display:flex;gap:10px">
+          <button class="btn b-blu" style="flex:1" onclick="openAcceptModal('${r.id}')">✓ Accept Responsibility</button>
+          <button class="btn b-out b-sm" onclick="openDetail('${r.id}')">Full View</button>
+        </div>
+      </div>
+    </div>`;
+}
+function openAcceptModal(id){
+  const r=getReqs().find(x=>x.id===id);
+  document.getElementById('am-t').textContent=r.title;
+  document.getElementById('am-m').textContent=`${r.id} · ${r.dept} · ${r.type}`;
+  document.getElementById('acm').dataset.rid=id;
+  const mu=getUsers().filter(u=>u.role==='media');
+  document.getElementById('am-as').innerHTML=`<option value="self">Myself (${S.name})</option>`+mu.filter(u=>u.id!==S.id).map(u=>`<option value="${u.id}">${u.name}</option>`).join('');
+  om('acm');
+}
+function doAccept(){
+  const id=document.getElementById('acm').dataset.rid;
+  const reqs=getReqs();const r=reqs.find(x=>x.id===id);
+  const dl=document.getElementById('am-dl').value;
+  const rev=document.getElementById('am-rev').value;
+  r.assigned=S.ini||'AP';r.aname=S.name;r.status='inprogress';
+  if(dl)r.dl=dl;r.maxRev=rev==='unlimited'?99:parseInt(rev);
+  accIds.push(id);saveReqs(reqs);cm('acm');
+  addAudit('Request Accepted',`${r.id} "${r.title}" accepted by ${S.name}`,S.name);
+  addNotif(`${S.name} accepted "${r.title}" and started working on it`,'accept',id);
+  selIB=null;buildInbox();
+  document.getElementById('ibdet').innerHTML=`<div class="ss-wrap"><div class="ss-icon">✅</div><div class="ss-title">Job Accepted!</div><div class="ss-sub">"${r.title}" is now In Progress.</div></div>`;
+  updateBadges();
+}
+
+// ═══════════════════════════════════════════════
+// MY JOBS
+// ═══════════════════════════════════════════════
+function buildMyJobs(){
+  const el=document.getElementById('mjc');if(!el)return;
+  const jobs=getReqs().filter(r=>r.aname===S.name&&r.status!=='completed');
+  el.innerHTML=jobs.length?jobs.map(r=>`
+    <div class="rc ${r.status==='overdue'?'urg':''}" style="margin-bottom:16px">
+      <div style="display:flex;gap:14px">
+        <div style="font-size:24px">${TIK[r.type]||'📄'}</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;flex-wrap:wrap;gap:8px">
+            <div><div style="font-size:15px;font-weight:700">${r.title}</div><div style="font-size:12px;color:var(--ink3)">${r.dept} · ${r.type} · Due ${fmtDate(r.dl)}</div></div>
+            <div style="display:flex;gap:6px;align-items:center">${r.revisions>0?`<span class="rev-badge">↩ ${r.revisions}</span>`:''} ${stag(r.status)}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-bottom:5px"><span>Progress</span><span style="font-weight:700">${r.prog}%</span></div>
+          <div class="pb pb-lg" style="margin-bottom:14px"><div class="pf" style="width:${r.prog}%;background:${r.status==='overdue'?'var(--c1)':'var(--c4)'}"></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn b-out b-sm" onclick="openDetail('${r.id}')">View Details</button>
+            <button class="btn b-blu b-sm" onclick="om('cmtm');setupCmt('${r.id}')">💬 Comment</button>
+            <button class="btn b-grn b-sm" onclick="om('delm');document.getElementById('delm').dataset.rid='${r.id}'">📤 Deliver</button>
+            <button class="btn b-dng b-xs" onclick="updateProgress('${r.id}')">Update %</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join(''):`<div class="empty"><div class="empty-icon">✦</div><div class="empty-t">No active jobs</div><div class="empty-s">Accept requests from the Inbox</div></div>`;
+}
+function updateProgress(id){
+  const v=prompt('Enter progress % (0-100):');if(v===null)return;
+  const n=Math.max(0,Math.min(100,parseInt(v)||0));
+  const reqs=getReqs();const r=reqs.find(x=>x.id===id);
+  r.prog=n;if(n>=100)r.status='review';saveReqs(reqs);buildMyJobs();
+}
+
+// ═══════════════════════════════════════════════
+// DELIVER WORK
+// ═══════════════════════════════════════════════
+function doDeliver(){
+  const link=document.getElementById('del-link').value.trim();
+  if(!link){alert('Please enter a delivery link.');return;}
+  const id=document.getElementById('delm').dataset.rid||detReqId;
+  const reqs=getReqs();const r=reqs.find(x=>x.id===id);
+  r.delivery=link;r.status='review';r.prog=100;
+  saveReqs(reqs);cm('delm');
+  addAudit('Work Delivered',`${r.id} "${r.title}" delivered by ${S.name}`,S.name);
+  addNotif(`"${r.title}" has been delivered by ${S.name}. Please review.`,'delivered',id);
+  updateBadges();
+  if(document.getElementById('page-detail').classList.contains('on'))openDetail(id);
+  else buildMyJobs();
+}
+
+// ═══════════════════════════════════════════════
+// COMMENTS
+// ═══════════════════════════════════════════════
+let cmtReqId=null;
+function setupCmt(id){
+  cmtReqId=id;
+  const r=getReqs().find(x=>x.id===id);
+  document.getElementById('cmt-ctx').textContent=`On: "${r.title}"`;
+  document.getElementById('cmt-text').value='';
+}
+function doCmt(){
+  const text=document.getElementById('cmt-text').value.trim();
+  if(!text){alert('Please enter a comment.');return;}
+  const type=document.getElementById('cmt-type').value;
+  const cmts=getCmts();
+  cmts.push({id:'c'+Date.now(),reqId:cmtReqId,author:S.name,role:S.role,text,time:new Date().toLocaleString(),type});
+  saveCmts(cmts);
+  // If revision request, increment counter
+  if(type==='revision'){
+    const reqs=getReqs();const r=reqs.find(x=>x.id===cmtReqId);
+    r.revisions=(r.revisions||0)+1;r.status='inprogress';saveReqs(reqs);
+  }
+  addAudit('Comment Added',`${S.name} commented on ${cmtReqId}`,S.name);
+  addNotif(`${S.name} added ${type==='revision'?'a revision request':'a comment'} on "${getReqs().find(x=>x.id===cmtReqId)?.title}"`,type,cmtReqId);
+  cm('cmtm');
+  if(document.getElementById('page-detail').classList.contains('on'))openDetail(cmtReqId);
+  else if(document.getElementById('page-jobs').classList.contains('on'))buildMyJobs();
+  updateBadges();
+}
+function requestRevision(id){
+  document.getElementById('cmt-type').value='revision';
+  om('cmtm');setupCmt(id);
+}
+function approveReq(id){
+  const reqs=getReqs();const r=reqs.find(x=>x.id===id);
+  r.status='completed';r.prog=100;saveReqs(reqs);
+  addAudit('Request Approved',`${r.id} "${r.title}" approved and closed by ${S.name}`,S.name);
+  addNotif(`"${r.title}" has been approved and marked complete!`,'approval',id);
+  openDetail(id);updateBadges();
+}
+
+// ═══════════════════════════════════════════════
+// SUBMIT
+// ═══════════════════════════════════════════════
+function doSub(){
+  const t=document.getElementById('sf-t').value.trim();
+  const tp=document.getElementById('sf-tp').value;
+  const desc=document.getElementById('sf-desc').value.trim();
+  if(!t||!tp||!desc){alert('Please fill in Title, Type and Brief.');return;}
+  const reqs=getReqs();
+  const newReq={
+    id:'R-'+(Date.now()+'').slice(-5),title:t,dept:S.dept,type:tp,
+    priority:document.getElementById('sf-pr').value,
+    status:'pending',assigned:null,aname:'—',
+    dl:document.getElementById('sf-dl').value||'TBD',
+    sub:new Date().toLocaleDateString('en-GB'),prog:0,desc,revisions:0,maxRev:2,delivery:null,tags:[S.dept.toLowerCase()]
+  };
+  reqs.push(newReq);saveReqs(reqs);
+  addAudit('Request Submitted',`"${t}" submitted by ${S.name}`,S.name);
+  addNotif(`New request: "${t}" submitted by ${S.dept}`,'new',newReq.id);
+  document.getElementById('sub-ok').style.display='block';
+  ['sf-t','sf-tp','sf-pr','sf-dl','sf-desc','sf-qty','sf-bg','sf-ref'].forEach(id=>{const e=document.getElementById(id);if(e&&!e.readOnly)e.value=id==='sf-pr'?'med':'';});
+  setTimeout(()=>document.getElementById('sub-ok').style.display='none',4000);
+  updateBadges();
+}
+function doQSub(){
+  const t=document.getElementById('qs-t').value.trim();
+  if(!t)return;
+  const reqs=getReqs();
+  const r={id:'R-'+(Date.now()+'').slice(-5),title:t,dept:S.dept,type:document.getElementById('qs-tp').value,priority:document.getElementById('qs-pr').value,status:'pending',assigned:null,aname:'—',dl:document.getElementById('qs-dl').value||'TBD',sub:new Date().toLocaleDateString('en-GB'),prog:0,desc:document.getElementById('qs-desc').value||t,revisions:0,maxRev:2,delivery:null,tags:[S.dept.toLowerCase()]};
+  reqs.push(r);saveReqs(reqs);addAudit('Request Submitted',`"${t}" submitted by ${S.name}`,S.name);addNotif(`New request: "${t}" from ${S.dept}`,'new',r.id);cm('qsub');updateBadges();
+}
+
+// ═══════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════
+function buildNotifPage(){
+  const el=document.getElementById('notif-list');if(!el)return;
+  const notifs=getNotifs();
+  const icons={new:'📝',accept:'✅',revision:'↩',delivered:'📤',overdue:'⚠️',approval:'🎉',comment:'💬'};
+  el.innerHTML=notifs.length?notifs.map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}" onclick="markRead('${n.id}')${n.reqId?`;openDetail('${n.reqId}')`:''}" style="cursor:pointer">
+      <div style="font-size:18px">${icons[n.type]||'🔔'}</div>
+      <div style="flex:1">
+        <div class="notif-text">${n.text}</div>
+        <div class="notif-time">${n.time}</div>
+      </div>
+      ${!n.read?'<div style="width:8px;height:8px;border-radius:50%;background:var(--c4);flex-shrink:0;margin-top:6px"></div>':''}
+    </div>`).join(''):`<div class="empty"><div class="empty-icon">🔔</div><div class="empty-t">All caught up!</div><div class="empty-s">No notifications</div></div>`;
+}
+function markRead(id){const n=getNotifs();const f=n.find(x=>x.id===id);if(f)f.read=true;saveNotifs(n);buildNotifPage();updateBadges();}
+function markAllRead(){const n=getNotifs().map(x=>({...x,read:true}));saveNotifs(n);buildNotifPage();updateBadges();}
+
+// ═══════════════════════════════════════════════
+// REPORTS
+// ═══════════════════════════════════════════════
+function buildReports(){
+  const el=document.getElementById('rpc');if(!el)return;
+  const reqs=getReqs();
+  const byStatus={pending:reqs.filter(r=>r.status==='pending').length,inprogress:reqs.filter(r=>r.status==='inprogress').length,review:reqs.filter(r=>r.status==='review').length,completed:reqs.filter(r=>r.status==='completed').length,overdue:reqs.filter(r=>r.status==='overdue').length};
+  const complRate=reqs.length?Math.round(byStatus.completed/reqs.length*100):0;
+  const avgProg=reqs.length?Math.round(reqs.reduce((s,r)=>s+r.prog,0)/reqs.length):0;
+  const totalRevs=reqs.reduce((s,r)=>s+(r.revisions||0),0);
+  const types=['Graphic Design','Video Editing','Photography','Social Media Post','Print Materials','Presentation Design','Banner / Signage'];
+  const depts=['Marketing','HR','Finance','Operations','IT','Executive'];
+  const tc=['#FF4D6D','#B06EFF','#3D91FF','#00C48C','#FF9500','#FF6B35','#00B8D9'];
+  el.innerHTML=`
+    <div class="sg sg-4" style="margin-bottom:22px">
+      <div class="sc"><div class="sc-acc" style="background:var(--c3)"></div><div class="sc-lbl">Completion Rate</div><div class="sc-val" style="color:var(--c3)">${complRate}%</div><div class="sc-sub">${byStatus.completed} of ${reqs.length} completed</div></div>
+      <div class="sc"><div class="sc-acc" style="background:var(--c4)"></div><div class="sc-lbl">Avg Progress</div><div class="sc-val" style="color:var(--c4)">${avgProg}%</div><div class="sc-sub">Across all active</div></div>
+      <div class="sc"><div class="sc-acc" style="background:var(--c2)"></div><div class="sc-lbl">Total Revisions</div><div class="sc-val" style="color:var(--c2)">${totalRevs}</div><div class="sc-sub">Across all requests</div></div>
+      <div class="sc"><div class="sc-acc" style="background:var(--c1)"></div><div class="sc-lbl">Overdue</div><div class="sc-val" style="color:var(--c1)">${byStatus.overdue}</div><div class="sc-sub ${byStatus.overdue>0?'warn':''}">${byStatus.overdue>0?'Action needed':'All on track'}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Requests by Status</div></div>
+        <div class="card-body">
+          <div class="bar-chart">
+            <div class="bc-row"><div class="bc-label">Completed</div><div class="bc-track"><div class="bc-fill" style="width:${byStatus.completed/(reqs.length||1)*100}%;background:var(--c3)"></div></div><div class="bc-val">${byStatus.completed}</div></div>
+            <div class="bc-row"><div class="bc-label">In Progress</div><div class="bc-track"><div class="bc-fill" style="width:${byStatus.inprogress/(reqs.length||1)*100}%;background:var(--c4)"></div></div><div class="bc-val">${byStatus.inprogress}</div></div>
+            <div class="bc-row"><div class="bc-label">In Review</div><div class="bc-track"><div class="bc-fill" style="width:${byStatus.review/(reqs.length||1)*100}%;background:var(--c5)"></div></div><div class="bc-val">${byStatus.review}</div></div>
+            <div class="bc-row"><div class="bc-label">Pending</div><div class="bc-track"><div class="bc-fill" style="width:${byStatus.pending/(reqs.length||1)*100}%;background:var(--c2)"></div></div><div class="bc-val">${byStatus.pending}</div></div>
+            <div class="bc-row"><div class="bc-label">Overdue</div><div class="bc-track"><div class="bc-fill" style="width:${byStatus.overdue/(reqs.length||1)*100}%;background:var(--c1)"></div></div><div class="bc-val">${byStatus.overdue}</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Requests by Artwork Type</div></div>
+        <div class="card-body">
+          <div class="bar-chart">
+            ${types.map((t,i)=>{const n=reqs.filter(r=>r.type===t).length;return `<div class="bc-row"><div class="bc-label" style="font-size:10px">${t.split(' ')[0]}</div><div class="bc-track"><div class="bc-fill" style="width:${n/(reqs.length||1)*100}%;background:${tc[i]}"></div></div><div class="bc-val">${n}</div></div>`;}).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Requests by Department</div></div>
+        <div class="card-body">${buildDeptBarsHTML(reqs)}</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Media Unit Performance</div></div>
+        <div class="card-body">
+          ${getUsers().filter(u=>u.role==='media').map(u=>{
+            const urq=reqs.filter(r=>r.aname===u.name);
+            const done=urq.filter(r=>r.status==='completed').length;
+            const active=urq.filter(r=>r.status!=='completed').length;
+            const rate=urq.length?Math.round(done/urq.length*100):0;
+            return `<div style="margin-bottom:16px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div class="av ${u.av}" style="width:32px;height:32px;font-size:11px">${u.ini}</div><div style="flex:1"><div style="font-size:13px;font-weight:600">${u.name}</div><div style="font-size:11px;color:var(--ink3)">${active} active · ${done} completed · ${rate}% rate</div></div></div><div class="pb pb-lg"><div class="pf" style="width:${rate}%;background:var(--c3)"></div></div></div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">All Requests — Export Table</div><span class="tag t-gry">${reqs.length} records</span></div>
+      <div style="padding:0 20px 10px;overflow-x:auto">
+        <table class="tbl"><thead><tr><th>ID</th><th>Title</th><th>Dept</th><th>Type</th><th>Priority</th><th>Assigned</th><th>Deadline</th><th>Status</th><th>Progress</th><th>Revisions</th></tr></thead><tbody>
+        ${reqs.map(r=>`<tr>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">${r.id}</td>
+          <td style="font-weight:500;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.title}</td>
+          <td><span class="tag t-gry" style="font-size:10px">${r.dept}</span></td>
+          <td><span class="tc ${TCI[r.type]||'tc-gd'}" style="font-size:10px">${r.type}</span></td>
+          <td>${pdot(r.priority)}</td>
+          <td style="font-size:12px">${r.aname}</td>
+          <td style="font-size:12px">${fmtDate(r.dl)}</td>
+          <td>${stag(r.status)}</td>
+          <td><div style="display:flex;align-items:center;gap:8px;min-width:80px"><div class="pb" style="flex:1"><div class="pf" style="width:${r.prog}%;background:var(--c4)"></div></div><span style="font-size:11px;width:28px">${r.prog}%</span></div></td>
+          <td style="text-align:center">${r.revisions>0?`<span class="rev-badge">${r.revisions}</span>`:'—'}</td>
+        </tr>`).join('')}
+        </tbody></table>
+      </div>
+    </div>`;
+}
+
+function exportReport(){
+  const reqs=getReqs();
+  const rows=[['ID','Title','Department','Type','Priority','Assigned','Deadline','Status','Progress%','Revisions'],...reqs.map(r=>[r.id,`"${r.title}"`,r.dept,r.type,r.priority,r.aname,r.dl,r.status,r.prog,r.revisions])];
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='mediahub-report.csv';a.click();
+}
+
+// ═══════════════════════════════════════════════
+// USERS
+// ═══════════════════════════════════════════════
+const AVA2=['av-r','av-o','av-g','av-b','av-p','av-t'];
+function buildUsers(){
+  const users=getUsers();
+  const el=document.getElementById('ul');if(!el)return;
+  document.getElementById('ucb').textContent=`${users.length} user${users.length!==1?'s':''}`;
+  const RC={dept:'t-blu',media:'t-pur',manager:'t-grn',admin:'t-red'};
+  el.innerHTML=users.map((u,i)=>`
+    <div class="utr">
+      <div class="av ${AVA2[i%6]}" style="width:34px;height:34px;font-size:11px">${(u.ini||u.name.substring(0,2)).toUpperCase()}</div>
+      <div><div style="font-size:13px;font-weight:600">${u.name}</div><div style="font-size:11px;color:var(--ink3)">${u.dept}</div></div>
+      <div style="font-size:12px;font-family:var(--mono);background:var(--surf2);padding:3px 8px;border-radius:6px;display:inline-block;color:var(--c4)">${u.username}</div>
+      <div><span class="tag t-gry" style="font-size:11px">${u.dept}</span></div>
+      <div><span class="tag ${RC[u.role]}">${RLBL[u.role]}</span></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn b-out b-sm" onclick="editU('${u.id}')">Edit</button>
+        ${u.id!==S.id?`<button class="btn b-dng b-sm" onclick="delU('${u.id}')">Remove</button>`:`<span style="font-size:11px;color:var(--ink3)">(You)</span>`}
+      </div>
+    </div>`).join('');
+}
+function saveUser(){
+  const n=document.getElementById('nu-n').value.trim();
+  const d=document.getElementById('nu-d').value;
+  const r=document.getElementById('nu-r').value;
+  const u=document.getElementById('nu-u').value.trim();
+  const p=document.getElementById('nu-p').value;
+  const eid=document.getElementById('eid').value;
+  const ee=document.getElementById('uerr');
+  if(!n||!d||!r||!u||(!p&&!eid)){ee.textContent='Please fill in all required fields.';ee.style.display='block';return;}
+  const users=getUsers();
+  if(users.find(x=>x.username===u&&x.id!==eid)){ee.textContent='Username already taken.';ee.style.display='block';return;}
+  if(eid){
+    const idx=users.findIndex(x=>x.id===eid);
+    if(idx>-1){Object.assign(users[idx],{name:n,dept:d,role:r,username:u,ini:n.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()});if(p)users[idx].password=p;}
+  } else {
+    const nu={id:'u'+Date.now(),name:n,username:u,password:p,role:r,dept:d,ini:n.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase(),av:AVA2[users.length%6]};
+    users.push(nu);
+    addAudit('User Created',`New user "${n}" (${RLBL[r]}) created by ${S.name}`,S.name);
+  }
+  saveUsers(users);cm('aum');buildUsers();ee.style.display='none';
+}
+function editU(id){
+  const u=getUsers().find(x=>x.id===id);if(!u)return;
+  document.getElementById('aumtitle').textContent='Edit User';
+  document.getElementById('eid').value=u.id;
+  document.getElementById('nu-n').value=u.name;
+  document.getElementById('nu-d').value=u.dept;
+  document.getElementById('nu-r').value=u.role;
+  document.getElementById('nu-u').value=u.username;
+  document.getElementById('nu-p').value='';
+  document.getElementById('usavebtn').textContent='Save Changes';
+  om('aum');
+}
+function delU(id){
+  if(!confirm('Remove this user? They will no longer be able to log in.'))return;
+  saveUsers(getUsers().filter(u=>u.id!==id));buildUsers();
+}
+
+// ═══════════════════════════════════════════════
+// AUDIT LOG
+// ═══════════════════════════════════════════════
+function buildAudit(){
+  const el=document.getElementById('alc');if(!el)return;
+  const logs=getAudit();
+  el.innerHTML=logs.length?logs.map(a=>`
+    <div class="al-row">
+      <div class="al-icon" style="background:rgba(61,145,255,.1)">${a.icon}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600">${a.action}</div>
+        <div style="font-size:12px;color:var(--ink2);margin-top:2px">${a.detail}</div>
+        <div style="display:flex;gap:12px;margin-top:4px"><span style="font-size:11px;color:var(--ink3)">By: ${a.user}</span><span class="al-ts">${a.time}</span></div>
+      </div>
+    </div>`).join(''):`<div class="empty"><div class="empty-icon">📋</div><div class="empty-t">No audit entries yet</div></div>`;
+}
+function exportAudit(){
+  const logs=getAudit();
+  const rows=[['Action','Detail','User','Time'],...logs.map(a=>[a.action,`"${a.detail}"`,a.user,a.time])];
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='mediahub-audit.csv';a.click();
+}
+
+// ═══════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════
+function buildSettings(){
+  const el=document.getElementById('deptlist');if(!el)return;
+  ['Marketing','HR','Finance','Operations','IT','Executive','Legal','Media Unit'].forEach((d,i)=>{
+    if(!i)el.innerHTML='';
+    el.innerHTML+=`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border)"><span style="font-size:13px;font-weight:500">${d}</span><div style="display:flex;gap:6px"><button class="btn b-out b-sm">Edit</button><button class="btn b-dng b-sm">Remove</button></div></div>`;
+  });
+  const sl=document.getElementById('sla-list');if(sl){
+    sl.innerHTML=['Graphic Design: 5 days','Video Editing: 7 days','Photography: 3 days','Social Media Post: 2 days','Print Materials: 5 days'].map(s=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--border)"><span style="font-size:13px">${s.split(':')[0]}</span><div style="display:flex;align-items:center;gap:8px"><input class="fi" type="number" value="${s.split(': ')[1].split(' ')[0]}" style="width:70px;padding:6px 10px;text-align:center"><span style="font-size:12px;color:var(--ink3)">days</span><button class="btn b-out b-sm">Save</button></div></div>`).join('');
+  }
+  const nc=document.getElementById('notif-cfg');if(nc){
+    const items=[['Email on new request','Notify media unit when submitted',true],['Overdue alerts','Alert manager when deadline passed',true],['Revision notifications','Alert assignee when revision requested',true],['Completion notification','Notify requester on delivery',false]];
+    nc.innerHTML=items.map(([t,s,on])=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border)"><div><div style="font-size:13px;font-weight:500">${t}</div><div style="font-size:12px;color:var(--ink3)">${s}</div></div><div onclick="this.dataset.on=this.dataset.on==='1'?'0':'1';this.style.background=this.dataset.on==='1'?'var(--c3)':'var(--border)';this.children[0].style.left=this.dataset.on==='1'?'auto':'3px';this.children[0].style.right=this.dataset.on==='1'?'3px':'auto'" data-on="${on?1:0}" style="width:42px;height:24px;border-radius:12px;background:${on?'var(--c3)':'var(--border)'};position:relative;cursor:pointer;flex-shrink:0;transition:.2s"><div style="position:absolute;${on?'right':'left'}:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s"></div></div></div>`).join('');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+function gp(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('page-'+page).classList.add('on');
+  document.querySelectorAll('.nl').forEach(n=>n.classList.remove('on'));
+  if(el)el.classList.add('on');
+  const builders={dash:buildDash,all:buildAllReqs,mine:buildMyReqs,inbox:buildInbox,jobs:buildMyJobs,notif:buildNotifPage,reports:buildReports,users:buildUsers,audit:buildAudit,cfg:buildSettings};
+  if(builders[page])builders[page]();
+}
+
+// ═══════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════
+function om(id){
+  if(id==='aum'){
+    document.getElementById('aumtitle').textContent='Create New User';
+    document.getElementById('eid').value='';
+    ['nu-n','nu-d','nu-r','nu-u','nu-p'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('uerr').style.display='none';
+    document.getElementById('usavebtn').textContent='Create User';
+  }
+  document.getElementById(id).classList.add('on');
+}
+function cm(id){document.getElementById(id).classList.remove('on');}
+document.querySelectorAll('.mwrap').forEach(w=>w.addEventListener('click',function(e){if(e.target===this)cm(this.id);}));
+</script>
+</body>
+</html>
